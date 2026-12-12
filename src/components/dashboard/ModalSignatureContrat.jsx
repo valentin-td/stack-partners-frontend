@@ -1,117 +1,123 @@
 // src/components/dashboard/ModalSignatureContrat.jsx
-// Modal de consultation et de signature électronique (SES - Art. 1366 à 1368 Code civil)
-// Contrat de Mandat d'Agent Commercial Indépendant (Art. L.134-1 à L.134-17 Code de commerce)
+// Modal de consultation et de signature électronique simple (SES - Art. 1366 à 1368 Code civil)
+// Contrat de Mandat d'Agent Commercial Indépendant v2.0 (Art. L.134-1 à L.134-17 Code de commerce)
 
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { Icon } from '../common/Icons';
 
 export const CONTRAT_VERSION = '2.0';
 
-// Source de vérité par défaut pour le Mandant (à aligner avec le backend / company.js)
 const DEFAULT_MANDANT = {
-  nom_commercial: 'STACK Software',
-  statut: 'Valentin TARDY — Entrepreneur Individuel (EI)',
-  immatriculation: 'SIREN / RNE Strasbourg — SIRET : 130 737 240 00015',
-  adresse: '32 rue du Goujon, 67000 Strasbourg, France',
+  raison_sociale: 'STACK Software',
+  forme_juridique: 'Entrepreneur Individuel (EI)',
+  rcs: 'RCS / RNE Strasbourg',
+  siret: '130 737 240 00015',
+  siege_social: '32 rue du Goujon, 67000 Strasbourg - France',
+  representant: 'Valentin Tardy',
+  qualite: 'Entrepreneur Individuel - Fondateur',
   tva: 'TVA non applicable, art. 293 B du CGI',
-  email: 'valentin.tardy@stack-app.fr'
+  contact_email: 'contact@stack-app.fr'
 };
 
-// Corpus contractuel v2.0 — Conforme L.134-1 à L.134-17 Code de commerce, art. 289 CGI, RGPD & art. 1366-1368 Code civil
-// IMPORTANT : Le backend de génération PDF doit utiliser exactement ces mêmes articles.
+const DEFAULT_PREAMBULE =
+  "Le Mandant développe et édite la solution logicielle intégrée d'encaissement et de gestion « STACK » destinée aux salons de coiffure, barbiers et instituts de beauté, conforme aux conditions d'inaltérabilité, de sécurisation, de conservation et d'archivage de l'article 286, I-3° bis du Code général des impôts (attestation individuelle éditeur BOI-LETTRE-000242). Le Mandataire déclare disposer des compétences, du statut professionnel indépendant et de l'organisation nécessaires à la commercialisation et au déploiement de cette solution dans le cadre des articles L.134-1 et suivants du Code de commerce.";
+
 export const ARTICLES_MANDAT_V2 = [
   {
     num: 1,
     titre: "OBJET DU MANDAT ET PRESTATIONS ANNEXES FACULTATIVES",
     texte:
       "1.1 Mandat d'agent commercial : Le Mandant confie au Mandataire, qui l'accepte, le mandat d'intérêt commun non exclusif de démarcher, négocier et conclure des contrats d'abonnement à la solution logicielle d'encaissement et de gestion « STACK » auprès des professionnels de la coiffure, barbiers et instituts de beauté, au nom et pour le compte du Mandant, dans le strict respect des tarifs et conditions générales en vigueur.\n" +
-      "1.2 Prestations techniques annexes facultatives : En dehors de son mandat de négociation, le Mandataire peut se voir proposer ponctuellement des prestations indépendantes de mise en service sur site (onboarding) ou de dépannage matériel. Chaque intervention est librement acceptée ou refusée au cas par cas par le Mandataire, sans aucune obligation de disponibilité."
+      "1.2 Prestations techniques annexes facultatives : En dehors de son mandat de négociation, le Mandataire peut se voir proposer ponctuellement des prestations indépendantes de mise en service sur site (installation, paramétrage et prise en main) ou de dépannage matériel. Chaque intervention technique est librement acceptée ou refusée au cas par cas par le Mandataire, sans aucune obligation de disponibilité ni lien de subordination."
   },
   {
     num: 2,
     titre: "STATUT JURIDIQUE, INDÉPENDANCE ET ASSURANCE RC PRO",
     texte:
-      "2.1 Indépendance absolue : Le Mandataire exerce en qualité d'agent commercial indépendant (articles L.134-1 et suivants du Code de commerce). Les parties reconnaissent expressément l'absence de tout lien de subordination, d'horaires imposés, de quotas obligatoires ou de pouvoir disciplinaire. Le Mandataire organise librement son emploi du temps, ses tournées et ses moyens matériels.\n" +
-      "2.2 Assurance RC Pro : Le Mandataire déclare être titulaire d'une assurance Responsabilité Civile Professionnelle en cours de validité couvrant son activité commerciale ainsi que ses éventuelles interventions techniques dans les locaux des clients, et s'engage à en fournir l'attestation à première demande."
+      "2.1 Indépendance absolue : Le Mandataire exerce son activité en qualité d'agent commercial indépendant conformément aux articles L.134-1 et suivants du Code de commerce. Les parties constatent et reconnaissent expressément l'absence totale de tout lien de subordination, d'horaires imposés, de quotas disciplinaires ou de direction hiérarchique. Le Mandataire organise librement son emploi du temps, ses tournées et ses moyens matériels et humains.\n" +
+      "2.2 Assurance RC Pro obligatoire : Le Mandataire déclare être titulaire d'une assurance Responsabilité Civile Professionnelle en cours de validité couvrant son activité commerciale ainsi que ses interventions techniques dans les locaux des clients, et s'engage à maintenir cette garantie et à en justifier à chaque renouvellement."
   },
   {
     num: 3,
     titre: "IMMATRICULATION SIRET / RSAC ET OBLIGATIONS DE VIGILANCE",
     texte:
-      "3.1 Immatriculation obligatoire : Le Mandataire doit disposer d'un numéro SIRET actif avant toute facturation et procéder à son immatriculation au Registre Spécial des Agents Commerciaux (RSAC) auprès du greffe compétent (art. R.134-6 du Code de commerce).\n" +
-      "3.2 Condition suspensive encadrée : L'exécution opérationnelle donnant lieu à règlement est subordonnée à la transmission, dans un délai maximum de trente (30) jours calendaires à compter de la signature, d'un avis de situation SIRENE (SIRET), d'un justificatif d'immatriculation RSAC (ou récépissé de dépôt), d'une pièce d'identité et d'un RIB professionnel.\n" +
-      "3.3 Lutte contre le travail dissimulé (art. L.8222-1 du Code du travail) : Dès lors que les prestations cumulées atteignent 5 000 € HT, le Mandataire s'engage à fournir tous les six (6) mois son attestation de vigilance URSSAF à jour."
+      "3.1 Immatriculation obligatoire : Le Mandataire doit disposer d'un numéro SIRET actif avant toute émission de facture et procéder à son immatriculation au Registre Spécial des Agents Commerciaux (RSAC) tenu au greffe du tribunal compétent conformément à l'article R.134-6 du Code de commerce.\n" +
+      "3.2 Condition suspensive encadrée : L'activation opérationnelle du compte et le règlement des factures sont subordonnés à la transmission et à la validation manuelle par le Mandant, dans un délai maximum de trente (30) jours calendaires suivant la signature, d'un avis SIRENE (SIRET), d'un extrait RSAC (ou récépissé de dépôt), d'une pièce d'identité, d'une attestation d'assurance RC Pro et d'un RIB professionnel.\n" +
+      "3.3 Lutte contre le travail dissimulé (art. L.8222-1 du Code du travail) : Conformément à la réglementation, le Mandataire s'engage à fournir tous les six (6) mois une attestation de vigilance URSSAF en cours de validité."
   },
   {
     num: 4,
     titre: "ABSENCE DE POUVOIR D'ENCAISSEMENT",
     texte:
-      "Le Mandataire n'est en aucun cas autorisé à encaisser directement auprès des clients ou prospects des sommes d'argent (espèces, chèques, cartes bancaires ou virements) pour le compte du Mandant. Tous les règlements d'abonnement sont encaissés directement par le Mandant via ses prestataires de paiement agréés."
+      "Le Mandataire n'est en aucun cas autorisé à encaisser directement auprès des clients ou prospects des sommes d'argent (espèces, chèques, cartes bancaires ou virements) au titre des abonnements ou frais d'activation dus au Mandant. Tous les règlements dus au Mandant sont encaissés exclusivement par celui-ci via ses prestataires de paiement agréés."
   },
   {
     num: 5,
-    titre: "RÉMUNÉRATION, COMMISSIONS ET PRESTATIONS TERRAIN",
+    titre: "RÉMUNÉRATION, PRESTATIONS TERRAIN ET PRIME DE DÉVELOPPEMENT DE PORTEFEUILLE",
     texte:
-      "5.1 Commission récurrente d'apport : Le Mandataire perçoit une commission de 20 % assise sur le montant net hors taxes effectivement encaissé par le Mandant au titre des abonnements logiciels payants souscrits grâce à son intervention directe, pendant une durée maximale de vingt-quatre (24) mois consécutifs par établissement à compter du premier encaissement effectif (ou à compter du 4e mois en cas de parrainage assisté). Aucune commission n'est due sur les factures impayées, rejetées ou remboursées (art. L.134-10).\n" +
-      "5.2 Forfait d'installation et paramétrage terrain (prestation annexe) : Pour chaque mise en service physique complète librement acceptée et validée par procès-verbal d'installation du client, le Mandataire perçoit un forfait de 99,00 € HT (ou 50,00 € HT dans le cadre d'un parrainage assisté).\n" +
-      "5.3 Forfait de dépannage sur site (prestation annexe) : Pour toute intervention technique sur site librement acceptée et validée préalablement par écrit par le Mandant, un forfait de 39,00 € HT est alloué au Mandataire."
+      "5.1 Prestations terrain d'installation et de dépannage (exigibles dès le 1er établissement, sans seuil) :\n" +
+      "- Forfait d'installation et de mise en service terrain : Pour chaque établissement installé, paramétré et formé sur place par le Mandataire dans le cadre d'une prestation librement acceptée et validée, le Mandataire perçoit un forfait de 99,00 € HT (ou 50,00 € HT dans le cadre d'un parrainage assisté), exigible dès le 1er établissement.\n" +
+      "- Forfait d'intervention technique sur site : Pour toute intervention de diagnostic ou de dépannage physique librement acceptée et validée préalablement par le Mandant, le Mandataire perçoit un forfait de 39,00 € HT.\n" +
+      "5.2 Prime récurrente de développement de portefeuille (20 % HT sur 24 mois — palier d'acquisition à 3 établissements actifs) :\n" +
+      "En complément des forfaits ci-dessus et afin de récompenser la constitution durable d'un portefeuille commercial actif, le Mandataire bénéficie d'une prime récurrente de 20 % HT assise sur les montants nets hors taxes effectivement encaissés par le Mandant au titre des abonnements logiciels payants des établissements affiliés par son intervention directe, pendant vingt-quatre (24) mois consécutifs par établissement à compter du premier encaissement effectif (ou à compter du 4e mois en cas de parrainage assisté).\n" +
+      "Condition d'acquisition (fait générateur — art. L.134-5 et L.134-9 C. com.) : Le droit à cette prime récurrente est expressément subordonné à l'atteinte d'un portefeuille d'au moins trois (3) établissements affiliés simultanément actifs et payants (hors périodes d'essai gratuit et salons de démonstration). Tant que ce palier de trois (3) établissements actifs n'est pas atteint, les montants affichés sur le portail constituent un suivi prévisionnel non acquis et non exigible. Dès le franchissement du palier de trois (3) établissements actifs payants, le fait générateur est réalisé : la prime prévisionnelle cumulée devient définitivement acquise à cette date et est liquidée conformément à l'article 6. Aucune prime n'est due sur les factures impayées, rejetées ou remboursées."
   },
   {
     num: 6,
-    titre: "RELEVÉ DE COMMISSIONS, FACTURATION ET PAIEMENT (ART. L.134-10)",
+    titre: "RELEVÉ, FACTURATION, AUTOFACTURATION ET PAIEMENT (ART. L.134-10)",
     texte:
-      "6.1 Relevé et exigibilité : Conformément aux articles R.134-3 et L.134-10 du Code de commerce, le Mandant met à disposition sur le portail STACK Partners un relevé détaillé des commissions acquises. Toute commission acquise est réglée mensuellement et, en tout état de cause, au plus tard le dernier jour du mois suivant le trimestre civil au cours duquel elle est devenue exigible.\n" +
-      "6.2 Facturation et mandat d'autofacturation (art. 289, I-2 CGI) : Le Mandataire émet une facture conforme comportant ses mentions légales obligatoires (SIRET, RSAC, mention TVA ou art. 293 B CGI, IBAN). Si le Mandataire utilise l'outil d'édition automatique de factures du portail STACK Partners, il confère expressément mandat au Mandant d'établir les factures en son nom et pour son compte, le Mandataire conservant l'entière responsabilité de ses obligations fiscales et disposant d'un délai de quinze (15) jours pour contester toute facture émise.\n" +
-      "6.3 Délai de règlement : Les factures conformes sont réglées par virement bancaire sous trente (30) jours à compter de leur émission. Tout retard de paiement entraîne de plein droit l'application d'intérêts de retard au taux légal BCE majoré de 10 points et d'une indemnité forfaitaire de recouvrement de 40 € (art. L.441-10 Code de commerce)."
+      "6.1 Relevé et exigibilité : Conformément aux articles R.134-3 et L.134-10 du Code de commerce, le Mandant met à disposition sur le portail STACK Partners un relevé détaillé des sommes acquises. Toute prime ou commission définitivement acquise est réglée mensuellement et, en tout état de cause, au plus tard le dernier jour du mois suivant le trimestre civil au cours duquel elle a été acquise.\n" +
+      "6.2 Facturation et mandat d'autofacturation (art. 289, I-2 CGI) : Le Mandataire émet une facture conforme comportant ses mentions légales obligatoires (SIRET, RSAC, mention TVA ou art. 293 B du CGI, IBAN). Lorsque le Mandataire utilise l'outil d'édition de factures du portail STACK Partners, il donne expressément mandat au Mandant d'émettre les factures en son nom et pour son compte ; le Mandataire conserve l'entière responsabilité de ses obligations fiscales et dispose d'un délai de quinze (15) jours pour contester toute facture émise.\n" +
+      "6.3 Délai de règlement et retards : Les factures conformes sont réglées par virement bancaire sous trente (30) jours à compter de leur émission. Tout retard de paiement entraîne de plein droit des pénalités au taux directeur de la BCE majoré de 10 points et une indemnité forfaitaire de recouvrement de 40 € (art. L.441-10 Code de commerce)."
   },
   {
     num: 7,
-    titre: "LOYAUTÉ, NON-CONCURRENCE ET DÉONTOLOGIE COMMERCIALES",
+    titre: "LOYAUTÉ, NON-CONCURRENCE ET DÉONTOLOGIE",
     texte:
-      "Conformément aux articles L.134-3 et L.134-4 du Code de commerce, les parties sont tenues d'une obligation réciproque de loyauté et d'information. Pendant toute la durée du mandat, le Mandataire s'interdit de représenter, promouvoir ou commercialiser toute solution logicielle de caisse ou de gestion concurrente destinée aux secteurs de la coiffure, des barbiers ou de la beauté sans accord préalable et écrit du Mandant. Le Mandataire s'engage à présenter fidèlement les caractéristiques légales de STACK (logiciel conforme à l'article 286, I-3° bis du CGI sous attestation individuelle BOI-LETTRE-000242) sans jamais alléguer de certification tierce inexistante."
+      "Conformément aux articles L.134-3 et L.134-4 du Code de commerce, les parties sont tenues d'une obligation réciproque de loyauté et d'information. Pendant toute la durée du mandat, le Mandataire s'interdit de représenter, promouvoir ou commercialiser toute solution logicielle de caisse ou de gestion concurrente destinée aux secteurs de la coiffure, des barbiers ou de la beauté sans accord préalable et écrit du Mandant. Le Mandataire s'engage à présenter fidèlement le statut légal de STACK (logiciel conforme à l'article 286, I-3° bis du CGI sous attestation individuelle éditeur BOI-LETTRE-000242) et s'interdit formellement d'alléguer une certification tierce inexistante."
   },
   {
     num: 8,
     titre: "PROPRIÉTÉ INTELLECTUELLE ET CONFIDENTIALITÉ",
     texte:
-      "8.1 Propriété intellectuelle : Les marques, logos, supports commerciaux et logiciels STACK demeurent la propriété exclusive du Mandant. Le Mandataire bénéficie d'un droit d'usage strictement limité à l'exécution du présent mandat et cesse immédiatement toute utilisation dès sa cessation.\n" +
-      "8.2 Confidentialité : Le Mandataire s'engage à garder strictement confidentiels les tarifs internes, fichiers prospects/clients, méthodes et données techniques pendant toute la durée du contrat et pendant cinq (5) ans après son terme."
+      "8.1 Propriété intellectuelle : Les marques, logos, supports commerciaux et logiciels STACK demeurent la propriété exclusive du Mandant. Le Mandataire dispose d'un droit d'usage strictement limité à l'exécution du mandat et cesse toute utilisation dès sa cessation.\n" +
+      "8.2 Confidentialité : Le Mandataire s'interdit de divulguer à des tiers, pendant toute la durée du contrat et pendant cinq (5) années suivant sa cessation, les tarifs internes, fichiers prospects ou clients, procédés techniques ou informations confidentielles du Mandant."
   },
   {
     num: 9,
     titre: "PROTECTION DES DONNÉES PERSONNELLES (RGPD)",
     texte:
-      "Dans le cadre de la prospection, le Mandataire s'engage à respecter le Règlement (UE) 2016/679 (RGPD) et la loi Informatique et Libertés. Les données de prospects et clients collectées pour le compte du Mandant ne peuvent être utilisées à aucune autre fin ni conservées par le Mandataire après la fin du mandat."
+      "Dans le cadre de son activité de prospection et d'accompagnement, le Mandataire s'engage à respecter le Règlement (UE) 2016/679 (RGPD) et la loi Informatique et Libertés. Les données personnelles des prospects et clients collectées pour le compte du Mandant ne peuvent être utilisées à aucune autre fin ni conservées par le Mandataire après la cessation du mandat."
   },
   {
     num: 10,
-    titre: "DURÉE, PRÉAVIS ET CESSATION DU CONTRAT (ART. L.134-11 À L.134-13)",
+    titre: "DURÉE DU MANDAT, PRÉAVIS ET CESSATION (ART. L.134-11 À L.134-13)",
     texte:
       "10.1 Durée et préavis : Le présent contrat est conclu pour une durée indéterminée. Conformément à l'article L.134-11 du Code de commerce, chaque partie peut y mettre fin par lettre recommandée avec accusé de réception moyennant un préavis d'un (1) mois au cours de la première année, deux (2) mois au cours de la deuxième année, et trois (3) mois à compter de la troisième année.\n" +
-      "10.2 Faute grave et cessation : En cas de faute grave d'une partie (notamment fraude, encaissement illicite de fonds clients, fausse déclaration réglementaire, acte de concurrence déloyale ou violation grave de confidentialité), le contrat peut être résilié sans préavis. Les droits éventuels à indemnité de fin de contrat sont régis exclusivement par les dispositions d'ordre public des articles L.134-12 et L.134-13 du Code de commerce."
+      "10.2 Faute grave et cessation : En cas de faute grave d'une partie (notamment fraude, encaissement illicite de fonds clients, allégation commerciale trompeuse, acte de concurrence déloyale ou violation grave de confidentialité), le contrat peut être résilié sans préavis. Les droits éventuels liés à la cessation du contrat sont régis exclusivement par les dispositions d'ordre public des articles L.134-12 et L.134-13 du Code de commerce."
   },
   {
     num: 11,
-    titre: "CONVENTION DE PREUVE ET SIGNATURE ÉLECTRONIQUE (ART. 1366 À 1368 CODE CIVIL)",
+    titre: "CONVENTION DE PREUVE ÉLECTRONIQUE (ART. 1366 À 1368 CODE CIVIL)",
     texte:
-      "Conformément aux articles 1366, 1367 et 1368 du Code civil et au Règlement (UE) n° 910/2014 (eIDAS — signature électronique simple), les parties conviennent expressément d'accepter la signature électronique apposée via le portail authentifié STACK Partners comme preuve valable de leur consentement. Le dossier technique de preuve associe l'identifiant du compte authentifié, l'horodatage serveur UTC, l'adresse IP publique de connexion, le navigateur utilisé, le tracé numérisé de signature et l'empreinte d'intégrité SHA-256 du document. Les parties reconnaissent que ce dossier de preuve est recevable en justice entre professionnels."
+      "Conformément aux articles 1366, 1367 et 1368 du Code civil et au Règlement (UE) n° 910/2014 (eIDAS — signature électronique simple), les parties conviennent expressément d'accepter la signature électronique apposée via le portail authentifié STACK Partners comme mode de preuve valable de leur consentement. Le dossier technique de preuve associe l'identifiant du compte authentifié, l'horodatage serveur UTC, l'adresse IP publique de connexion, le navigateur utilisé, le tracé numérisé de signature ainsi que l'empreinte d'intégrité SHA-256 calculée sur l'intégralité du texte contractuel et de la signature. Les parties reconnaissent la recevabilité de ce dossier de preuve entre professionnels."
   },
   {
     num: 12,
     titre: "MODIFICATION, NULLITÉ PARTIELLE ET INTÉGRALITÉ",
     texte:
-      "Toute modification du présent contrat nécessite un avenant écrit accepté par les deux parties. Si l'une des clauses devait être déclarée nulle ou réputée non écrite par une juridiction compétente, les autres stipulations conserveraient toute leur force et leur portée."
+      "Toute modification du présent contrat nécessite un avenant écrit accepté par les deux parties. Si l'une des stipulations devait être déclarée nulle ou réputée non écrite par une juridiction compétente, les autres stipulations conserveraient toute leur force et leur portée."
   },
   {
     num: 13,
     titre: "DROIT APPLICABLE ET ATTRIBUTION DE JURIDICTION",
     texte:
-      "Le présent contrat est régi exclusivement par le droit français. À défaut de résolution amiable dans un délai de trente (30) jours suivant notification écrite du différend, tout litige relatif à la validité, l'interprétation, l'exécution ou la cessation du présent contrat relève de la compétence exclusive des juridictions compétentes du ressort de Strasbourg, nonobstant pluralité de défendeurs ou appel en garantie."
+      "Le présent contrat est exclusivement régi par le droit français. À défaut de règlement amiable dans un délai de trente (30) jours suivant notification écrite du différend, tout litige relatif à sa validité, son interprétation, son exécution ou sa cessation relève de la compétence exclusive des tribunaux compétents du ressort de Strasbourg, nonobstant pluralité de défendeurs ou appel en garantie."
   }
 ];
 
 // ============================================================================
-// SOUS-COMPOSANT ISOLE ET MEMOISE : PAVE DE SIGNATURE FLUIDE (60/120 FPS)
+// PAVÉ DE SIGNATURE ISOLÉ & MÉMOÏSÉ : COURBES DE BÉZIER O(1) + RETINA + ZERO LAG
 // ============================================================================
 const SignaturePadPro = memo(function SignaturePadPro({
   nomAgent,
@@ -127,15 +133,14 @@ const SignaturePadPro = memo(function SignaturePadPro({
   const canvasRef = useRef(null);
   const isDrawingRef = useRef(false);
   const rectRef = useRef(null);
-  const strokesRef = useRef([]); // Array of strokes: [{ points: [{ x, y, w }] }]
+  const strokesRef = useRef([]);
   const currentStrokeRef = useRef(null);
   const lastMidRef = useRef(null);
   const totalDistanceRef = useRef(0);
 
-  const CANVAS_HEIGHT = 156;
-  const MIN_DRAW_DISTANCE = 28; // Empêche un simple clic accidentel d'être validé
+  const CANVAS_HEIGHT = 160;
+  const MIN_DRAW_DISTANCE = 28;
 
-  // Dessine un tableau de traits avec courbes quadratiques lisses
   const replayStrokes = useCallback((ctx, strokes) => {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -177,49 +182,50 @@ const SignaturePadPro = memo(function SignaturePadPro({
     }
   }, []);
 
-  // Dessine la signature tapée en mode manuscrit sur le même canvas (export PNG identique)
-  const renderTypedSignature = useCallback((text) => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
+  const renderTypedSignature = useCallback(
+    (text) => {
+      const canvas = canvasRef.current;
+      const container = containerRef.current;
+      if (!canvas || !container) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    const width = container.clientWidth || 640;
-    const height = CANVAS_HEIGHT;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const width = container.clientWidth || 640;
+      const height = CANVAS_HEIGHT;
 
-    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-    }
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
 
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
 
-    const cleanText = (text || '').trim();
-    if (!cleanText) {
-      onSignatureChange(false, null);
-      return;
-    }
+      const cleanText = (text || '').trim();
+      if (!cleanText) {
+        onSignatureChange(false, null);
+        return;
+      }
 
-    // Ajustement dynamique de la taille pour ne jamais déborder
-    let fontSize = 44;
-    const fontFamily = "'Snell Roundhand', 'Brush Script MT', 'Apple Chancery', 'Segoe Script', Georgia, cursive";
-    ctx.font = `italic ${fontSize}px ${fontFamily}`;
-    while (ctx.measureText(cleanText).width > width - 64 && fontSize > 22) {
-      fontSize -= 2;
+      let fontSize = 44;
+      const fontFamily =
+        "'Snell Roundhand', 'Brush Script MT', 'Apple Chancery', 'Segoe Script', Georgia, cursive";
       ctx.font = `italic ${fontSize}px ${fontFamily}`;
-    }
+      while (ctx.measureText(cleanText).width > width - 64 && fontSize > 22) {
+        fontSize -= 2;
+        ctx.font = `italic ${fontSize}px ${fontFamily}`;
+      }
 
-    ctx.fillStyle = '#0f172a';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(cleanText, width / 2, height / 2 - 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cleanText, width / 2, height / 2 - 4);
 
-    onSignatureChange(cleanText.length >= 2, () => canvas.toDataURL('image/png'));
-  }, [onSignatureChange]);
+      onSignatureChange(cleanText.length >= 2, () => canvas.toDataURL('image/png'));
+    },
+    [onSignatureChange]
+  );
 
-  // Synchronisation Retina HiDPI + ResizeObserver (sans effacer le tracé)
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -255,7 +261,6 @@ const SignaturePadPro = memo(function SignaturePadPro({
     return () => window.removeEventListener('resize', syncCanvasSize);
   }, [mode, typedName, replayStrokes, renderTypedSignature]);
 
-  // Met à jour la signature lors du changement de mode ou de texte
   useEffect(() => {
     if (mode === 'type') {
       renderTypedSignature(typedName);
@@ -271,15 +276,12 @@ const SignaturePadPro = memo(function SignaturePadPro({
     let dist = 0;
     for (const s of strokes) {
       for (let i = 1; i < s.points.length; i++) {
-        const dx = s.points[i].x - s.points[i - 1].x;
-        const dy = s.points[i].y - s.points[i - 1].y;
-        dist += Math.hypot(dx, dy);
+        dist += Math.hypot(s.points[i].x - s.points[i - 1].x, s.points[i].y - s.points[i - 1].y);
       }
     }
     return dist;
   };
 
-  // Tracé O(1) avec PointerEvents + coalesced events (zéro lag)
   const handlePointerDown = (e) => {
     if (disabled || mode !== 'draw') return;
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
@@ -291,10 +293,9 @@ const SignaturePadPro = memo(function SignaturePadPro({
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch {
-      // Ignorer si le navigateur ne supporte pas pointer capture
+      // ignore
     }
 
-    // Cache rect une seule fois par trait (zéro reflow sur pointermove)
     const rect = canvas.getBoundingClientRect();
     rectRef.current = rect;
 
@@ -340,25 +341,18 @@ const SignaturePadPro = memo(function SignaturePadPro({
       const pts = stroke.points;
       const prev = pts[pts.length - 1];
 
-      const dx = x - prev.x;
-      const dy = y - prev.y;
-      const dist = Math.hypot(dx, dy);
-
-      // Filtre les micro-tremblements (< 1.5 px)
+      const dist = Math.hypot(x - prev.x, y - prev.y);
       if (dist < 1.5) continue;
 
       const now = ev.timeStamp || performance.now();
       const dt = Math.max(now - prev.t, 1);
-      const velocity = dist / dt; // px / ms
-
-      // Variation subtile d'épaisseur style stylo-plume (lissé)
+      const velocity = dist / dt;
       const targetWidth = Math.max(1.4, Math.min(2.8, 2.7 - velocity * 0.55));
       const smoothedWidth = prev.w * 0.7 + targetWidth * 0.3;
 
       const nextPoint = { x, y, w: smoothedWidth, t: now };
       const mid = { x: (prev.x + x) / 2, y: (prev.y + y) / 2 };
 
-      // Dessine UNIQUEMENT le nouveau segment quadratique (O(1))
       ctx.lineWidth = smoothedWidth;
       ctx.beginPath();
       ctx.moveTo(lastMidRef.current.x, lastMidRef.current.y);
@@ -394,16 +388,14 @@ const SignaturePadPro = memo(function SignaturePadPro({
       try {
         canvas.releasePointerCapture(e.pointerId);
       } catch {
-        // Ignorer
+        // ignore
       }
     }
 
     currentStrokeRef.current = null;
-    const count = strokesRef.current.length;
     const valid = totalDistanceRef.current >= MIN_DRAW_DISTANCE;
 
-    // Mise à jour React uniquement à la fin du trait (aucun re-render pendant le tracé)
-    setStrokeCount(count);
+    setStrokeCount(strokesRef.current.length);
     setHasValidDraw(valid);
     onSignatureChange(valid, valid && canvas ? () => canvas.toDataURL('image/png') : null);
   };
@@ -457,10 +449,9 @@ const SignaturePadPro = memo(function SignaturePadPro({
         border: `1.5px solid ${isSignatureActive ? '#10b981' : '#e2e8f0'}`,
         padding: '16px',
         marginBottom: '14px',
-        transition: 'border-color 0.2s ease'
+        transition: 'border-color 0.18s ease'
       }}
     >
-      {/* Barre supérieure : Titre + Sélecteur Dessiner / Saisir + Actions */}
       <div
         style={{
           display: 'flex',
@@ -493,15 +484,7 @@ const SignaturePadPro = memo(function SignaturePadPro({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {/* Onglets Dessiner / Saisir */}
-          <div
-            style={{
-              display: 'inline-flex',
-              backgroundColor: '#f1f5f9',
-              padding: '3px',
-              borderRadius: '10px'
-            }}
-          >
+          <div style={{ display: 'inline-flex', backgroundColor: '#f1f5f9', padding: '3px', borderRadius: '10px' }}>
             <button
               type="button"
               onClick={() => setMode('draw')}
@@ -577,7 +560,6 @@ const SignaturePadPro = memo(function SignaturePadPro({
         </div>
       </div>
 
-      {/* Champ texte en mode Saisir */}
       {mode === 'type' && (
         <div style={{ marginBottom: '10px' }}>
           <input
@@ -600,7 +582,6 @@ const SignaturePadPro = memo(function SignaturePadPro({
         </div>
       )}
 
-      {/* Zone Papier de Signature */}
       <div
         ref={containerRef}
         style={{
@@ -617,7 +598,6 @@ const SignaturePadPro = memo(function SignaturePadPro({
           WebkitUserSelect: 'none'
         }}
       >
-        {/* Guide ligne de signature (HTML overlay : n'apparaît pas sur le PNG exporté) */}
         <div
           style={{
             position: 'absolute',
@@ -632,15 +612,12 @@ const SignaturePadPro = memo(function SignaturePadPro({
             paddingBottom: '4px'
           }}
         >
-          <span style={{ fontSize: '15px', fontWeight: '700', color: '#94a3b8', lineHeight: 1 }}>
-            ×
-          </span>
+          <span style={{ fontSize: '15px', fontWeight: '700', color: '#94a3b8', lineHeight: 1 }}>×</span>
           <span style={{ fontSize: '10px', fontWeight: '600', color: '#94a3b8', letterSpacing: '0.03em' }}>
             {nomAgent} • {new Date().toLocaleDateString('fr-FR')}
           </span>
         </div>
 
-        {/* Placeholder discret quand vide */}
         {mode === 'draw' && strokeCount === 0 && (
           <div
             style={{
@@ -675,7 +652,6 @@ const SignaturePadPro = memo(function SignaturePadPro({
         />
       </div>
 
-      {/* Aide discrète si le tracé est trop court */}
       {mode === 'draw' && strokeCount > 0 && !hasValidDraw && (
         <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#d97706', fontWeight: '600' }}>
           Tracé trop court : poursuivez votre signature pour la valider.
@@ -686,7 +662,7 @@ const SignaturePadPro = memo(function SignaturePadPro({
 });
 
 // ============================================================================
-// COMPOSANT PRINCIPAL : MODAL SIGNATURE CONTRAT
+// MODAL PRINCIPALE DE SIGNATURE
 // ============================================================================
 export default function ModalSignatureContrat({
   isOpen,
@@ -715,7 +691,6 @@ export default function ModalSignatureContrat({
     if (ready) setErrorMsg('');
   }, []);
 
-  // Réinitialise l'état à l'ouverture
   useEffect(() => {
     if (isOpen) {
       setConsentementLu(false);
@@ -725,15 +700,21 @@ export default function ModalSignatureContrat({
     }
   }, [isOpen]);
 
-  // Verrouille le scroll arrière-plan proprement
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (ev) => {
+      if (ev.key === 'Escape' && !isSigning) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, isSigning, onClose]);
 
   if (!isOpen) return null;
 
@@ -741,12 +722,16 @@ export default function ModalSignatureContrat({
     ...DEFAULT_MANDANT,
     ...(contratData?.mandant || {})
   };
+  const estMandantEI = /entrepreneur\s+individuel|\bEI\b/i.test(String(mandant.forme_juridique || ''));
 
+  const mandataireSource = contratData?.mandataire || profilData;
   const nomAgent =
-    `${profilData.prenom || ''} ${profilData.nom || ''}`.trim() || 'Agent commercial';
-  const codeAgent = profilData.code_partenaire || 'En attribution';
-
-  // Utilise les articles du backend uniquement s'ils sont déjà alignés en version 2.0
+    `${mandataireSource.prenom || ''} ${mandataireSource.nom || ''}`.trim() || 'Agent commercial';
+  const codeAgent = mandataireSource.code_partenaire || profilData.code_partenaire || 'En attribution';
+  const preambule =
+    contratData?.version === CONTRAT_VERSION && contratData?.preambule
+      ? contratData.preambule
+      : DEFAULT_PREAMBULE;
   const articles =
     contratData?.version === CONTRAT_VERSION && Array.isArray(contratData?.articles)
       ? contratData.articles
@@ -767,12 +752,16 @@ export default function ModalSignatureContrat({
     }
 
     setErrorMsg('');
-    const signatureBase64 = getSignaturePngRef.current();
-    await onSignerContrat({
-      signature_base64: signatureBase64,
-      consentement_lu: true,
-      contrat_version: CONTRAT_VERSION
-    });
+    try {
+      const signatureBase64 = getSignaturePngRef.current();
+      await onSignerContrat({
+        signature_base64: signatureBase64,
+        consentement_lu: true,
+        contrat_version: CONTRAT_VERSION
+      });
+    } catch (err) {
+      setErrorMsg(err?.message || 'Erreur lors de la signature. Veuillez réessayer.');
+    }
   };
 
   return (
@@ -826,13 +815,7 @@ export default function ModalSignatureContrat({
                 e.currentTarget.src = '/favicon-client.svg';
               }}
               alt="STACK"
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                objectFit: 'contain',
-                flexShrink: 0
-              }}
+              style={{ width: '40px', height: '40px', borderRadius: '10px', objectFit: 'contain', flexShrink: 0 }}
             />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '3px' }}>
@@ -882,6 +865,7 @@ export default function ModalSignatureContrat({
           <button
             type="button"
             onClick={onClose}
+            disabled={isSigning}
             aria-label="Fermer la fenêtre"
             style={{
               background: '#e2e8f0',
@@ -892,7 +876,7 @@ export default function ModalSignatureContrat({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: isSigning ? 'not-allowed' : 'pointer',
               color: '#475569',
               flexShrink: 0
             }}
@@ -929,13 +913,14 @@ export default function ModalSignatureContrat({
                 Le Mandant
               </span>
               <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0f172a', marginTop: '4px' }}>
-                {mandant.nom_commercial}
+                {mandant.raison_sociale}
               </div>
               <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.55, marginTop: '4px' }}>
-                {mandant.statut}<br />
-                {mandant.immatriculation}<br />
-                {mandant.adresse}<br />
-                {mandant.tva} • {mandant.email}
+                {mandant.forme_juridique}<br />
+                {mandant.rcs} — SIRET : {mandant.siret}<br />
+                {mandant.siege_social}<br />
+                {estMandantEI ? 'Exploitant' : 'Représentée par'} : {mandant.representant} ({mandant.qualite})<br />
+                {mandant.tva} • {mandant.contact_email}
               </div>
             </div>
 
@@ -948,14 +933,14 @@ export default function ModalSignatureContrat({
               </div>
               <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.55, marginTop: '4px' }}>
                 Code Partenaire : {codeAgent}<br />
-                RSAC : {profilData.numero_rsac || 'À fournir sous 30 jours (art. 3)'}<br />
-                SIRET : {profilData.siret_agent || 'À fournir avant toute facturation'}<br />
-                Email : {profilData.email || 'Adresse du compte'}
+                RSAC : {mandataireSource.numero_rsac || 'À fournir sous 30 jours (art. 3)'}<br />
+                SIRET : {mandataireSource.siret_agent || 'À fournir avant toute facturation'}<br />
+                Email : {mandataireSource.email || 'Adresse du compte'}
               </div>
             </div>
           </div>
 
-          {/* PREAMBULE CORRIGE (SANS MENTION NF525) */}
+          {/* PREAMBULE */}
           <div
             style={{
               backgroundColor: '#f8fafc',
@@ -970,11 +955,11 @@ export default function ModalSignatureContrat({
               PRÉAMBULE & CADRE LÉGAL
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: '#334155', lineHeight: 1.55 }}>
-              Le Mandant développe et édite la solution logicielle d'encaissement et de gestion « STACK » destinée aux salons de coiffure, barbiers et instituts de beauté, conforme aux conditions de l'article 286, I-3° bis du Code général des impôts (attestation individuelle éditeur BOI-LETTRE-000242). Le Mandataire déclare agir en professionnel indépendant immatriculé (ou en cours d'immatriculation) au RSAC conformément aux articles L.134-1 et suivants du Code de commerce.
+              {preambule}
             </p>
           </div>
 
-          {/* ARTICLES DU CONTRAT */}
+          {/* ARTICLES */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '24px' }}>
             {articles.map((art) => (
               <div key={art.num} style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
@@ -988,7 +973,7 @@ export default function ModalSignatureContrat({
             ))}
           </div>
 
-          {/* BLOC SIGNATURE OU RECAPITULATIF */}
+          {/* SIGNATURE OU RECAPITULATIF */}
           {isContratDejaSigne ? (
             <div style={{ backgroundColor: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '16px', padding: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#047857', fontWeight: '800', fontSize: '14px', marginBottom: '10px' }}>
@@ -1028,7 +1013,6 @@ export default function ModalSignatureContrat({
             </div>
           ) : (
             <div>
-              {/* CHECKBOX DE CONSENTEMENT */}
               <label
                 style={{
                   display: 'flex',
@@ -1053,18 +1037,16 @@ export default function ModalSignatureContrat({
                   style={{ width: '18px', height: '18px', marginTop: '2px', accentColor: '#2563eb', cursor: 'pointer', flexShrink: 0 }}
                 />
                 <span style={{ fontSize: '12px', color: '#1e293b', lineHeight: 1.55, fontWeight: '600' }}>
-                  Je déclare avoir lu et accepté sans réserve l'intégralité du présent contrat de mandat d'agent commercial indépendant (Articles 1 à {articles.length}), agir en professionnel indépendant soumis aux articles L.134-1 et suivants du Code de commerce, et accepter la convention de preuve électronique (art. 1366 à 1368 du Code civil).
+                  Je déclare avoir lu et accepté sans réserve l'intégralité du présent contrat de mandat d'agent commercial indépendant (Articles 1 à {articles.length}, notamment les forfaits terrain exigibles dès le 1er salon et la prime récurrente de développement de portefeuille de 20 % HT acquise au palier de 3 établissements actifs), agir en professionnel indépendant soumis aux articles L.134-1 et suivants du Code de commerce, et accepter la convention de preuve électronique (art. 1366 à 1368 du Code civil).
                 </span>
               </label>
 
-              {/* PAVE DE SIGNATURE FLUIDE */}
               <SignaturePadPro
                 nomAgent={nomAgent}
                 onSignatureChange={handleSignatureChange}
                 disabled={isSigning}
               />
 
-              {/* MESSAGE D'ERREUR INLINE (remplace alert()) */}
               {errorMsg && (
                 <div
                   style={{
@@ -1082,9 +1064,8 @@ export default function ModalSignatureContrat({
                 </div>
               )}
 
-              {/* NOTICE DE PREUVE HONNETE */}
               <div style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.5, padding: '0 4px' }}>
-                En validant, un dossier de preuve électronique (signature électronique simple au sens de l'art. 1366 du Code civil et du règlement eIDAS) est archivé avec l'horodatage serveur UTC, votre adresse IP publique de connexion, le navigateur utilisé, l'empreinte SHA-256 du document et votre signature.
+                En validant, un dossier de preuve électronique (signature électronique simple au sens des articles 1366 à 1368 du Code civil et du règlement eIDAS) est archivé avec l'horodatage serveur UTC, votre adresse IP publique de connexion, votre navigateur, l'empreinte SHA-256 du document complet et votre signature.
               </div>
             </div>
           )}
@@ -1107,6 +1088,7 @@ export default function ModalSignatureContrat({
           <button
             type="button"
             onClick={onClose}
+            disabled={isSigning}
             style={{
               padding: '10px 18px',
               borderRadius: '999px',
@@ -1115,7 +1097,7 @@ export default function ModalSignatureContrat({
               fontSize: '12.5px',
               fontWeight: '700',
               color: '#475569',
-              cursor: 'pointer'
+              cursor: isSigning ? 'not-allowed' : 'pointer'
             }}
           >
             Fermer
