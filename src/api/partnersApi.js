@@ -10,6 +10,16 @@ const getHeaders = (token) => ({
 
 const handleResponse = async (res) => {
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 || data.session_expiree) {
+    try {
+      localStorage.removeItem('partner_token');
+      localStorage.removeItem('partner_data');
+    } catch (_) {}
+    if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
+    throw new Error(data.error || 'Session expirée. Veuillez vous reconnecter.');
+  }
   if (!res.ok) {
     throw new Error(data.error || `Erreur serveur (${res.status})`);
   }
@@ -23,7 +33,7 @@ export const partnersApi = {
     return handleResponse(res);
   },
 
-  // Factures onboarding 99 EUR
+  // Factures onboarding
   async getFactures(token) {
     const res = await fetch(`${API_URL}/factures`, { headers: getHeaders(token) });
     return handleResponse(res);
@@ -51,13 +61,14 @@ export const partnersApi = {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
+    setTimeout(() => window.URL.revokeObjectURL(url), 5000);
   },
 
-  async sendFactureEmail(token, idFacture) {
+  async sendFactureEmail(token, idFacture, emailDestinataire = '') {
     const res = await fetch(`${API_URL}/factures/${idFacture}/send-email`, {
       method: 'POST',
-      headers: getHeaders(token)
+      headers: getHeaders(token),
+      body: JSON.stringify(emailDestinataire ? { email_destinataire: emailDestinataire } : {})
     });
     return handleResponse(res);
   },
@@ -101,7 +112,7 @@ export const partnersApi = {
 
   async updateProfilEtape(token, payload) {
     const res = await fetch(`${API_URL}/profil/etape`, {
-      method: 'POST',
+      method: 'PUT',
       headers: getHeaders(token),
       body: JSON.stringify(payload)
     });
@@ -114,11 +125,11 @@ export const partnersApi = {
     return handleResponse(res);
   },
 
-  async signContratNative(token, { signature_base64, consentement_lu }) {
+  async signContratNative(token, { signature_base64, consentement_lu, contrat_version = '2.0' }) {
     const res = await fetch(`${API_URL}/profil/contrat/signer`, {
       method: 'POST',
       headers: getHeaders(token),
-      body: JSON.stringify({ signature_base64, consentement_lu })
+      body: JSON.stringify({ signature_base64, consentement_lu, contrat_version })
     });
     return handleResponse(res);
   },
@@ -139,7 +150,7 @@ export const partnersApi = {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
+    setTimeout(() => window.URL.revokeObjectURL(url), 5000);
   },
 
   async adminDownloadContratPdf(token, idAgent, agentNom = 'AGENT') {
@@ -158,7 +169,7 @@ export const partnersApi = {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
+    setTimeout(() => window.URL.revokeObjectURL(url), 5000);
   },
 
   async initiateYousign(token) {
@@ -236,7 +247,7 @@ export const partnersApi = {
 
   async adminValiderPiece(token, idAgent, payload) {
     const res = await fetch(`${API_URL}/admin/agents/${idAgent}/verifier-piece`, {
-      method: 'POST',
+      method: 'PATCH',
       headers: getHeaders(token),
       body: JSON.stringify(payload)
     });
