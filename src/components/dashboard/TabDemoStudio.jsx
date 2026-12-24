@@ -1076,21 +1076,19 @@ export default function TabDemoStudio({
                     <div
                       style={{
                         display: 'flex',
-                        flexDirection: isMobile ? 'column' : 'row',
-                        gap: '14px',
-                        alignItems: isMobile ? 'stretch' : 'center',
-                        justifyContent: 'space-between'
+                        flexDirection: 'column',
+                        gap: '14px'
                       }}
                     >
-                      {/* Identite prospect + vignettes */}
-                      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', minWidth: 0, flex: 1 }}>
+                      {/* Ligne 1 : Identite prospect, adresse, statut & badges de suivi */}
+                      <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', minWidth: 0 }}>
                         {p.photo_url ? (
                           <img
                             src={p.photo_url}
                             alt={p.nom_salon}
                             style={{
-                              width: '62px',
-                              height: '62px',
+                              width: '64px',
+                              height: '64px',
                               borderRadius: '14px',
                               objectFit: 'cover',
                               flexShrink: 0
@@ -1099,8 +1097,8 @@ export default function TabDemoStudio({
                         ) : (
                           <div
                             style={{
-                              width: '62px',
-                              height: '62px',
+                              width: '64px',
+                              height: '64px',
                               borderRadius: '14px',
                               background: 'rgba(17, 24, 39, 0.08)',
                               display: 'flex',
@@ -1117,7 +1115,7 @@ export default function TabDemoStudio({
 
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontSize: '16px', fontWeight: '800' }}>{p.nom_salon}</span>
+                            <span style={{ fontSize: '16.5px', fontWeight: '800', wordBreak: 'break-word' }}>{p.nom_salon}</span>
                             {isActive && (
                               <span
                                 style={{
@@ -1149,18 +1147,18 @@ export default function TabDemoStudio({
                             ))}
                           </div>
 
-                          <div style={{ fontSize: '12.5px', color: 'var(--sp-text-muted, #64748b)', marginTop: '3px' }}>
+                          <div style={{ fontSize: '12.5px', color: 'var(--sp-text-muted, #64748b)', marginTop: '4px', lineHeight: 1.45 }}>
                             {[p.quartier, p.adresse, p.prenom_gerant ? `Gérant : ${p.prenom_gerant}` : null]
                               .filter(Boolean)
                               .join(' · ') || 'Adresse non renseignée'}
                           </div>
 
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginTop: '6px' }}>
-                            <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--sp-text-muted, #64748b)' }}>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginTop: '8px' }}>
+                            <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--sp-text-muted, #64748b)' }}>
                               {PROFIL_LABELS[p.profil_metier] || p.profil_metier}
                             </span>
                             {p.google_rating && (
-                              <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--sp-text-muted, #64748b)' }}>
+                              <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--sp-text-muted, #64748b)' }}>
                                 Google {Number(p.google_rating).toFixed(1)}/5 ({p.google_reviews_count ?? p.google_review_count ?? 0} avis)
                               </span>
                             )}
@@ -1169,9 +1167,9 @@ export default function TabDemoStudio({
                               onChange={(e) => handleStatusChange(p, e.target.value)}
                               aria-label={`Statut de ${p.nom_salon}`}
                               style={{
-                                fontSize: '11px',
+                                fontSize: '11.5px',
                                 fontWeight: '800',
-                                padding: '3px 8px',
+                                padding: '4px 10px',
                                 borderRadius: '999px',
                                 border: 'none',
                                 background: st.bg,
@@ -1189,8 +1187,17 @@ export default function TabDemoStudio({
                         </div>
                       </div>
 
-                      {/* Boutons d'actions terrain */}
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', alignItems: 'center' }}>
+                      {/* Ligne 2 : Barre d'actions terrain propre sans jamais ecraser le texte */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '8px',
+                          alignItems: 'center',
+                          paddingTop: '12px',
+                          borderTop: '1px solid rgba(148, 163, 184, 0.18)'
+                        }}
+                      >
                         <button
                           type="button"
                           disabled={isActivating}
