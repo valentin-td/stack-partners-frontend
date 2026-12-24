@@ -34,9 +34,10 @@ test('1. Autonomie stricte Render : ZERO import cross-repo vers APP-GITHUB', () 
   }
 });
 
-test('2. Tarifs reels STACK alignes (Essentiel 490 EUR/an = 40.83 EUR/mois) et TabSimulateur corrige', () => {
-  assert.equal(TARIFS_STACK.ESSENTIAL.prix_annuel, 490);
-  assert.equal(TARIFS_STACK.ESSENTIAL.prix_mensuel, 40.83);
+test('2. Tarifs reels STACK alignes (Essentiel 590 EUR/an = 49.17 EUR/mois, 0 SMS) et TabSimulateur corrige', () => {
+  assert.equal(TARIFS_STACK.ESSENTIAL.prix_annuel, 590);
+  assert.equal(TARIFS_STACK.ESSENTIAL.prix_mensuel, 49.17);
+  assert.equal(TARIFS_STACK.ESSENTIAL.sms_inclus_mois, 0);
   assert.equal(TARIFS_STACK.PRO.prix_mensuel, 69);
   assert.equal(TARIFS_STACK.PREMIUM.prix_mensuel, 99);
   assert.match(CONDITIONS_STACK.resume, /Engagement 12 mois/);
@@ -53,12 +54,12 @@ test('2. Tarifs reels STACK alignes (Essentiel 490 EUR/an = 40.83 EUR/mois) et T
   assert.equal(roi.gain_net_annuel, 3492);
 });
 
-test('3. Contrats UI Mode Cameleon & /apercu/:token : 5 ecrans, ZERO emoji, ZERO photo fondateur', () => {
+test('3. Redirection propre /apercu/:token vers stack-app.fr (source unique de verite) et badges tracking tournee', () => {
   const newFiles = [
+    'src/App.jsx',
     'src/components/dashboard/TabDemoStudio.jsx',
     'src/components/dashboard/CockpitDemoView.jsx',
     'src/components/dashboard/ModalPropositionSnapshot.jsx',
-    'src/pages/ApercuPropositionPage.jsx',
     'src/utils/carillonCaisse.js',
     'src/constants/tarifsStack.js'
   ];
@@ -68,19 +69,15 @@ test('3. Contrats UI Mode Cameleon & /apercu/:token : 5 ecrans, ZERO emoji, ZERO
     assert.doesNotMatch(content, EMOJI_REGEX, `Emoji interdit detecte dans ${rel}`);
   }
 
-  const apercuSrc = fs.readFileSync(path.join(srcDir, 'pages/ApercuPropositionPage.jsx'), 'utf8');
-  for (const screen of ['1', '2', '3', '4', '5']) {
-    assert.match(apercuSrc, new RegExp(`data-apercu-screen="${screen}"`), `Ecran ${screen} manquant`);
-  }
-  assert.match(apercuSrc, /noindex, nofollow/);
-  assert.match(apercuSrc, /@media print/);
-  assert.match(apercuSrc, /Engagement 12 mois · 14 jours satisfait ou remboursé · TPE T600 inclus · TVA non applicable, art\. 293 B du CGI/);
-  assert.doesNotMatch(apercuSrc.toLowerCase(), /sans engagement/);
-  const apercuCodeOnly = apercuSrc.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.doesNotMatch(apercuCodeOnly, /avatar|portrait|photo_agent|photo_fondateur/i);
+  // Zero copie dupliquee lourde d'ApercuPropositionPage dans stack-partners-frontend
+  assert.equal(fs.existsSync(path.join(srcDir, 'pages/ApercuPropositionPage.jsx')), false);
 
+  // Redirection propre preservant ?preview=1
   const appSrc = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8');
   assert.match(appSrc, /path="\/apercu\/:token"/);
+  assert.match(appSrc, /useLocation/);
+  assert.match(appSrc, /window\.location\.replace\(targetUrl\)/);
+  assert.match(appSrc, /FRONTEND_PRO_URL/);
 
   const navSrc = fs.readFileSync(path.join(srcDir, 'components/common/Navigation.jsx'), 'utf8');
   assert.match(navSrc, /Tournée & Démo Terrain/);
@@ -89,4 +86,7 @@ test('3. Contrats UI Mode Cameleon & /apercu/:token : 5 ecrans, ZERO emoji, ZERO
   assert.match(studioSrc, /Activer sur ma démo & TPE/);
   assert.match(studioSrc, /Convertir en dossier d'installation/);
   assert.match(studioSrc, /Lecteur Stripe Reader T600 de démonstration/);
+  assert.match(studioSrc, /A testé son salon/);
+  assert.match(studioSrc, /Partagé \(associé \/ comptable\)/);
+  assert.match(studioSrc, /Lien expiré rouvert/);
 });

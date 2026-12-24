@@ -38,31 +38,53 @@ function formatRelativeTime(iso) {
   return `il y a ${diffD} j`;
 }
 
-function getTrackingBadge(prospect) {
-  if (prospect.install_requested_at) {
-    return { text: 'Installation demandée', bg: 'rgba(16,185,129,0.18)', color: '#047857', hot: true };
+function getTrackingBadges(prospect) {
+  const badges = [];
+  const installReq = prospect.latest_install_requested_at || prospect.install_requested_at;
+  const snapToken = prospect.latest_snapshot_token || prospect.last_snapshot_token;
+  const views = Number(prospect.latest_view_count ?? prospect.view_count ?? 0);
+  const lastViewedAt = prospect.latest_last_viewed_at || prospect.last_viewed_at;
+  const ev = prospect.latest_events_counts || prospect.events_counts || {};
+
+  if (installReq) {
+    badges.push({ text: 'Installation demandée', bg: 'rgba(16,185,129,0.18)', color: '#047857' });
+  } else if (snapToken) {
+    if (views <= 0) {
+      badges.push({ text: 'Non ouvert', bg: 'rgba(148,163,184,0.16)', color: '#475569' });
+    } else if (views >= 3) {
+      badges.push({ text: `Chaud · Vu ${views} fois`, bg: 'rgba(234,88,12,0.16)', color: '#c2410c' });
+    } else {
+      badges.push({
+        text: `Vu ${views} fois · ${formatRelativeTime(lastViewedAt)}`,
+        bg: 'rgba(5,150,105,0.14)',
+        color: '#047857'
+      });
+    }
   }
-  const views = Number(prospect.view_count || 0);
-  if (!prospect.last_snapshot_token) {
-    return null;
+
+  if (Number(ev.tried_interactive_demo || 0) > 0) {
+    badges.push({
+      text: Number(ev.completed_checkout || 0) > 0 ? 'A testé son salon (encaissement complet)' : 'A testé son salon',
+      bg: 'rgba(16,185,129,0.16)',
+      color: '#047857'
+    });
   }
-  if (views <= 0) {
-    return { text: 'Non ouvert', bg: 'rgba(148,163,184,0.16)', color: '#475569', hot: false };
+  if (Number(ev.shared_to_partner || 0) > 0) {
+    badges.push({
+      text: 'Partagé (associé / comptable)',
+      bg: 'rgba(59,130,246,0.14)',
+      color: '#1d4ed8'
+    });
   }
-  if (views >= 3) {
-    return {
-      text: `Chaud · Vu ${views} fois`,
-      bg: 'rgba(234,88,12,0.16)',
-      color: '#c2410c',
-      hot: true
-    };
+  if (Number(ev.viewed_expired_link || 0) > 0) {
+    badges.push({
+      text: 'Lien expiré rouvert',
+      bg: 'rgba(245,158,11,0.18)',
+      color: '#b45309'
+    });
   }
-  return {
-    text: `Vu ${views} fois · ${formatRelativeTime(prospect.last_viewed_at)}`,
-    bg: 'rgba(5,150,105,0.14)',
-    color: '#047857',
-    hot: false
-  };
+
+  return badges;
 }
 
 const EMPTY_FORM = {
@@ -1035,7 +1057,7 @@ export default function TabDemoStudio({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {filteredProspects.map((p) => {
                 const isActive = config?.sandbox?.demo_active_prospect_id === p.id;
-                const badge = getTrackingBadge(p);
+                const trackingBadges = getTrackingBadges(p);
                 const st = STATUT_LABELS[p.statut] || STATUT_LABELS.A_VISITER;
                 const isActivating = activatingId === p.id;
                 const isConverting = convertingId === p.id;
@@ -1110,8 +1132,9 @@ export default function TabDemoStudio({
                                 Actif sur ma démo
                               </span>
                             )}
-                            {badge && (
+                            {trackingBadges.map((badge) => (
                               <span
+                                key={badge.text}
                                 style={{
                                   fontSize: '10.5px',
                                   fontWeight: '800',
@@ -1123,7 +1146,7 @@ export default function TabDemoStudio({
                               >
                                 {badge.text}
                               </span>
-                            )}
+                            ))}
                           </div>
 
                           <div style={{ fontSize: '12.5px', color: 'var(--sp-text-muted, #64748b)', marginTop: '3px' }}>

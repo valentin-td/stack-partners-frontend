@@ -6,29 +6,30 @@ export const TARIFS_STACK = {
     code: 'ESSENTIAL',
     nom: 'Essentiel',
     facturation: 'ANNUEL_UNIQUEMENT',
-    prix_mensuel: 40.83,
-    prix_annuel: 490,
-    prix_affiche: '490 €/an (40,83 €/mois)',
-    sms_inclus_mois: 50,
+    prix_mensuel: 49.17,
+    prix_annuel: 590,
+    prix_affiche: '590 €/an (49,17 €/mois)',
+    sms_inclus_mois: 0,
     max_employes: 2,
     tpe_inclus: true,
     planity_ref_mensuel: 269.0,
     planity_nom: 'Planity Solo (269 €)',
-    description: 'Jusqu’à 2 collaborateurs · Caisse complète & TPE T600 inclus (facturation annuelle 490 €)'
+    description: 'Paiement annuel 590 € · TPE T600 mis à disposition 0 € · 0 SMS inclus'
   },
   PRO: {
     code: 'PRO',
     nom: 'Pro',
+    badge: 'Le plus choisi',
     facturation: 'MENSUEL_OU_ANNUEL',
     prix_mensuel: 69,
     prix_annuel: 690,
-    prix_affiche: '69 €/mois ou 690 €/an',
+    prix_affiche: '69 €/mois ou 690 €/an (57,50 €/mois)',
     sms_inclus_mois: 250,
     max_employes: 6,
     tpe_inclus: true,
     planity_ref_mensuel: 289.0,
     planity_nom: 'Planity Standard (289 €)',
-    description: 'Jusqu’à 6 collaborateurs · Réservation en ligne, acomptes anti-lapin & 250 SMS/mois'
+    description: 'Rappels RDV & avis Google SMS inclus · TPE T600 inclus'
   },
   PREMIUM: {
     code: 'PREMIUM',
@@ -36,22 +37,22 @@ export const TARIFS_STACK = {
     facturation: 'MENSUEL_OU_ANNUEL',
     prix_mensuel: 99,
     prix_annuel: 990,
-    prix_affiche: '99 €/mois ou 990 €/an',
+    prix_affiche: '99 €/mois ou 990 €/an (82,50 €/mois)',
     sms_inclus_mois: 500,
     max_employes: 999,
     tpe_inclus: true,
     planity_ref_mensuel: 339.0,
     planity_nom: 'Planity Équipe (339 €)',
-    description: 'Équipe illimitée · IA, comptabilité mensuelle automatisée & 500 SMS/mois'
+    description: 'Pack complet 500 SMS/mois · IA, comptabilité auto & TPE T600 inclus'
   }
 };
 
 export const CONDITIONS_STACK = {
   engagement: 'Engagement 12 mois',
   garantie: '14 jours satisfait ou remboursé',
-  tpe: 'TPE T600 inclus',
+  tpe: 'TPE T600 mis à disposition (0 € pour le salon)',
   tva: 'TVA non applicable, art. 293 B du CGI',
-  resume: 'Engagement 12 mois · 14 jours satisfait ou remboursé · TPE T600 inclus · TVA non applicable, art. 293 B du CGI'
+  resume: 'Engagement 12 mois · 14 jours satisfait ou remboursé · TPE T600 mis à disposition (0 € pour le salon) · TVA non applicable, art. 293 B du CGI'
 };
 
 export function normaliserCodePlanStack(plan) {
