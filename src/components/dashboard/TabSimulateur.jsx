@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 import { Icon } from '../common/Icons';
+import { TARIFS_STACK as TARIFS_OFFICIELS, CONDITIONS_STACK } from '../../constants/tarifsStack';
 
 const formatEuroFr = (val, decimals = 0) => {
   const num = Number(val) || 0;
@@ -24,27 +25,27 @@ const formatDecimalFr = (val, decimals = 1) => {
 const TARIFS_STACK = {
   ESSENTIAL: {
     id: 'ESSENTIAL',
-    label: 'Essentiel',
-    prix: 39.00,
-    planityRef: 269.00,
-    planityNom: 'Planity Solo (269 €)',
-    description: '1 collaborateur · Caisse NF525 & TPE T600 inclus'
+    label: TARIFS_OFFICIELS.ESSENTIAL.nom,
+    prix: TARIFS_OFFICIELS.ESSENTIAL.prix_mensuel,
+    planityRef: TARIFS_OFFICIELS.ESSENTIAL.planity_ref_mensuel,
+    planityNom: TARIFS_OFFICIELS.ESSENTIAL.planity_nom,
+    description: TARIFS_OFFICIELS.ESSENTIAL.description
   },
   PRO: {
     id: 'PRO',
-    label: 'Pro',
-    prix: 69.00,
-    planityRef: 289.00,
-    planityNom: 'Planity Standard (289 €)',
-    description: 'Jusqu\'a 5 collaborateurs · Agenda en ligne & SMS inclus'
+    label: TARIFS_OFFICIELS.PRO.nom,
+    prix: TARIFS_OFFICIELS.PRO.prix_mensuel,
+    planityRef: TARIFS_OFFICIELS.PRO.planity_ref_mensuel,
+    planityNom: TARIFS_OFFICIELS.PRO.planity_nom,
+    description: TARIFS_OFFICIELS.PRO.description
   },
   PREMIUM: {
     id: 'PREMIUM',
-    label: 'Premium',
-    prix: 99.00,
-    planityRef: 339.00,
-    planityNom: 'Planity Equipe (339 €)',
-    description: 'Equipe complete · Intelligence Artificielle & Comptabilite FEC'
+    label: TARIFS_OFFICIELS.PREMIUM.nom,
+    prix: TARIFS_OFFICIELS.PREMIUM.prix_mensuel,
+    planityRef: TARIFS_OFFICIELS.PREMIUM.planity_ref_mensuel,
+    planityNom: TARIFS_OFFICIELS.PREMIUM.planity_nom,
+    description: TARIFS_OFFICIELS.PREMIUM.description
   }
 };
 
@@ -166,8 +167,8 @@ export default function TabSimulateur({
       titre: 'Engagement contractuel',
       planity: '12 a 24 mois avec reconduction tacite',
       planityDetail: 'Preavis rigide de 3 mois et penalites financieres en cas de resiliation.',
-      stack: '100% sans engagement de duree',
-      stackDetail: 'Libre resiliation en un clic depuis votre espace administrateur, sans aucune penalite.'
+      stack: `${CONDITIONS_STACK.engagement} · ${CONDITIONS_STACK.garantie}`,
+      stackDetail: `${CONDITIONS_STACK.resume}.`
     },
     {
       id: 'fichier_client',

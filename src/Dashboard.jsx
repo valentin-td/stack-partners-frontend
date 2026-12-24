@@ -8,6 +8,7 @@ import { Icon } from './components/common/Icons';
 import Navigation from './components/common/Navigation';
 import Toast from './components/common/Toast';
 import TabBord from './components/dashboard/TabBord';
+import TabDemoStudio from './components/dashboard/TabDemoStudio';
 import TabProspects from './components/dashboard/TabProspects';
 import TabCarte from './components/dashboard/TabCarte';
 import TabSimulateur from './components/dashboard/TabSimulateur';
@@ -31,7 +32,13 @@ export default function Dashboard() {
   }, []);
   const token = localStorage.getItem('partner_token');
 
-  const [activeTab, setActiveTab] = useState('bord');
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const p = new URLSearchParams(window.location.search).get('tab');
+      if (p === 'demo') return 'demo';
+    } catch (_) {}
+    return 'bord';
+  });
   const [toastMsg, setToastMsg] = useState(null);
 
   // Ambiance & Confort Visuel STACK Partner (Jour & Nuit)
@@ -1743,6 +1750,22 @@ export default function Dashboard() {
             inputStyle={inputStyle}
             cardStyle={cardStyle}
             leafletReady={leafletReady}
+          />
+        )}
+
+        {/* Onglet : Tournée & Démo Terrain (Mode Caméléon) */}
+        {activeTab === 'demo' && (
+          <TabDemoStudio
+            token={token}
+            isMobile={isMobile}
+            cardStyle={cardStyle}
+            inputStyle={inputStyle}
+            primaryBtn={primaryBtn}
+            secondaryBtn={secondaryBtn}
+            notify={notify}
+            onProspectConverted={() => {
+              if (typeof fetchProspects === 'function') fetchProspects();
+            }}
           />
         )}
 

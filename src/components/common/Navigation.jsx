@@ -51,6 +51,7 @@ export default function Navigation({
 
   const navItems = [
     { key: 'bord', label: 'Tableau de bord', shortLabel: 'Bord', icon: <Icon.Bord /> },
+    { key: 'demo', label: 'Tournée & Démo Terrain', shortLabel: 'Démo', icon: <Icon.Zap /> },
     { key: 'prospects', label: 'Mes Prospects', shortLabel: 'Leads', icon: <Icon.Prospects /> },
     { key: 'carte', label: 'Carte & Prospection', shortLabel: 'Carte', icon: <Icon.MapPin /> },
     { key: 'simulateur', label: 'Simulateur', shortLabel: 'Simulateur', icon: <Icon.Calculator /> },
@@ -570,11 +571,11 @@ export default function Navigation({
         >
           {[
             { key: 'bord', label: 'Bord', icon: <Icon.Bord /> },
+            { key: 'demo', label: 'Démo', icon: <Icon.Zap /> },
             { key: 'prospects', label: 'Leads', icon: <Icon.Prospects /> },
             { key: 'carte', label: 'Carte', icon: <Icon.MapPin /> },
-            { key: 'simulateur', label: 'Simulateur', icon: <Icon.Calculator /> },
+            { key: 'simulateur', label: 'Simu', icon: <Icon.Calculator /> },
             { key: 'stock', label: 'Stock', icon: <Icon.Stock /> },
-            { key: 'academie', label: 'Tutos', icon: <Icon.Academie /> },
             ...(isSuperAdmin ? [{ key: 'godmode', label: 'Admin', icon: <Icon.Shield /> }] : [])
           ].map((item) => {
             const active = activeTab === item.key;

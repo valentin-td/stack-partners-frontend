@@ -316,6 +316,141 @@ export const partnersApi = {
       body: JSON.stringify(payload)
     });
     return handleResponse(res);
+  },
+
+  // =========================================================================
+  // MODE CAMELEON (STUDIO DEMO TERRAIN) & PROPOSITIONS INTERACTIVES
+  // =========================================================================
+  async getDemoStudioConfig(token) {
+    const res = await fetch(`${API_URL}/demo-studio/config`, { headers: getHeaders(token) });
+    return handleResponse(res);
+  },
+
+  async getDemoProspects(token) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects`, { headers: getHeaders(token) });
+    return handleResponse(res);
+  },
+
+  async createDemoProspect(token, payload) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse(res);
+  },
+
+  async updateDemoProspect(token, prospectId, payload) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects/${prospectId}`, {
+      method: 'PUT',
+      headers: getHeaders(token),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse(res);
+  },
+
+  async deleteDemoProspect(token, prospectId) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects/${prospectId}`, {
+      method: 'DELETE',
+      headers: getHeaders(token)
+    });
+    return handleResponse(res);
+  },
+
+  async searchDemoGooglePlaces(token, q, ville = '') {
+    const params = new URLSearchParams({ q: String(q || ''), ville: String(ville || '') });
+    const res = await fetch(`${API_URL}/demo-studio/google/search?${params.toString()}`, {
+      headers: getHeaders(token)
+    });
+    return handleResponse(res);
+  },
+
+  async importDemoGooglePhoto(token, { photo_name = null, photo_url = null }) {
+    const res = await fetch(`${API_URL}/demo-studio/google/photo-proxy`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify({ photo_name, photo_url })
+    });
+    return handleResponse(res);
+  },
+
+  async uploadDemoPhoto(token, imageBase64) {
+    const res = await fetch(`${API_URL}/demo-studio/photo/upload`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify({ image_base64: imageBase64 })
+    });
+    return handleResponse(res);
+  },
+
+  async activateDemoProspect(token, prospectId, splashscreenBase64 = null) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects/${prospectId}/activate`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify({ splashscreen_base64: splashscreenBase64 })
+    });
+    return handleResponse(res);
+  },
+
+  async openDemoSandboxSso(token) {
+    const res = await fetch(`${API_URL}/demo-studio/sandbox/sso`, {
+      method: 'POST',
+      headers: getHeaders(token)
+    });
+    return handleResponse(res);
+  },
+
+  async resetDemoSandbox(token, preset = null) {
+    const res = await fetch(`${API_URL}/demo-studio/sandbox/reset`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify({ preset })
+    });
+    return handleResponse(res);
+  },
+
+  async pairDemoTpeReader(token, payload) {
+    const res = await fetch(`${API_URL}/demo-studio/sandbox/tpe/pair`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse(res);
+  },
+
+  async simulateDemoTpe(token, payload) {
+    const res = await fetch(`${API_URL}/demo-studio/sandbox/tpe/simulate`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse(res);
+  },
+
+  async sendDemoReviewSms(token, prospectId, telephone) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects/${prospectId}/sms-test`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify({ telephone })
+    });
+    return handleResponse(res);
+  },
+
+  async generateDemoSnapshot(token, prospectId, payload) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects/${prospectId}/snapshot`, {
+      method: 'POST',
+      headers: getHeaders(token),
+      body: JSON.stringify(payload)
+    });
+    return handleResponse(res);
+  },
+
+  async convertDemoProspectToCrm(token, prospectId) {
+    const res = await fetch(`${API_URL}/demo-studio/prospects/${prospectId}/convert-crm`, {
+      method: 'POST',
+      headers: getHeaders(token)
+    });
+    return handleResponse(res);
   }
 };
 
