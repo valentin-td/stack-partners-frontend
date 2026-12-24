@@ -43,18 +43,22 @@ export default function ModalPropositionSnapshot({
     e.preventDefault();
     setLoading(true);
     try {
-      // Genere le visuel HD T600 fige pour ce salon precis
+      // Genere le visuel HD T600 fige pour ce salon precis avec vrai QR code (sans ville codee en dur)
       let t600ImageBase64 = null;
       try {
+        const addrRaw = String(prospect.adresse || '').trim();
+        const cpMatch = addrRaw.match(/\b\d{5}\s+([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’\-\s]{1,50})/);
+        const villeExtraite = String(prospect.ville || '').trim() || (cpMatch && cpMatch[1] ? cpMatch[1].split(',')[0].trim() : '');
+        const qrObjective = prospect.google_review_url ? 'AVIS_GOOGLE' : 'RESERVATION';
         const resCanvas = await genererVisuelSplashscreenTPE({
           themeId: prospect.theme_t600 || 'NOIR_ATELIER',
           isS700: false,
           salonName: prospect.nom_salon,
-          slogan: prospect.ville || prospect.quartier || '',
+          slogan: villeExtraite || String(prospect.quartier || '').trim() || '',
           promoText: '',
           qrConfig: {
-            mode: prospect.google_review_url ? 'AVIS_GOOGLE' : 'RESERVATION',
-            reviewUrl: prospect.google_review_url || '',
+            objective: qrObjective,
+            googleReviewUrl: prospect.google_review_url || '',
             bookingUrl: publicBookingUrl || 'https://stack-app.fr'
           },
           photoUrl: prospect.photo_url || null,

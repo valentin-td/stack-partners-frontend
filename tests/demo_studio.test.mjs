@@ -89,4 +89,21 @@ test('3. Redirection propre /apercu/:token vers stack-app.fr (source unique de v
   assert.match(studioSrc, /A testé son salon/);
   assert.match(studioSrc, /Partagé \(associé \/ comptable\)/);
   assert.match(studioSrc, /Lien expiré rouvert/);
+  assert.doesNotMatch(studioSrc, /ville:\s*'Strasbourg'/);
+  assert.match(studioSrc, /objective:\s*qrObjective/);
+  assert.match(studioSrc, /googleReviewUrl:/);
+
+  const modalSnapSrc = fs.readFileSync(path.join(srcDir, 'components/dashboard/ModalPropositionSnapshot.jsx'), 'utf8');
+  assert.doesNotMatch(modalSnapSrc, /\|\|\s*'Strasbourg'/);
+  assert.match(modalSnapSrc, /objective:\s*qrObjective/);
+  assert.match(modalSnapSrc, /googleReviewUrl:/);
+
+  const cockpitSrc = fs.readFileSync(path.join(srcDir, 'components/dashboard/CockpitDemoView.jsx'), 'utf8');
+  assert.match(cockpitSrc, /roi_cout_actuel_mensuel\s*\?\?\s*115/);
+  assert.match(cockpitSrc, /roi_nb_lapins_mois\s*\?\?\s*prospect\?\.roi_lapins_mois\s*\?\?\s*3/);
+
+  const tpeStudioSrc = fs.readFileSync(path.join(srcDir, 'utils/tpeSplashscreenStudio.js'), 'utf8');
+  assert.match(tpeStudioSrc, /effectiveObjective/);
+  assert.match(tpeStudioSrc, /scale:\s*1\.28/);
+  assert.match(CONDITIONS_STACK.resume, /propriété de STACK la 1re année/);
 });

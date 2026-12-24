@@ -50,9 +50,9 @@ export const TARIFS_STACK = {
 export const CONDITIONS_STACK = {
   engagement: 'Engagement 12 mois',
   garantie: '14 jours satisfait ou remboursé',
-  tpe: 'TPE T600 mis à disposition (0 € pour le salon)',
+  tpe: 'TPE T600 mis à disposition (0 € pour le salon, propriété de STACK la 1re année)',
   tva: 'TVA non applicable, art. 293 B du CGI',
-  resume: 'Engagement 12 mois · 14 jours satisfait ou remboursé · TPE T600 mis à disposition (0 € pour le salon) · TVA non applicable, art. 293 B du CGI'
+  resume: 'Engagement 12 mois · 14 jours satisfait ou remboursé · TPE T600 mis à disposition (0 € pour le salon, propriété de STACK la 1re année) · TVA non applicable, art. 293 B du CGI'
 };
 
 export function normaliserCodePlanStack(plan) {

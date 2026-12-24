@@ -140,9 +140,11 @@ function normalizeUrl(raw) {
  * Retourne { active, payload, badge, title, subtitle, showStars }
  */
 export function buildQrPayload({
-  objective = 'AVIS_GOOGLE',
+  objective,
+  mode,
   customUrl = '',
   googleReviewUrl = '',
+  reviewUrl = '',
   bookingUrl = '',
   giftCardUrl = '',
   wifiSsid = '',
@@ -151,24 +153,26 @@ export function buildQrPayload({
   customTitle = '',
   customSubtitle = ''
 } = {}) {
+  const effectiveObjective = objective || mode || 'AVIS_GOOGLE';
+  const effectiveReviewUrl = googleReviewUrl || reviewUrl || '';
   const safeSalon = String(salonName || 'Votre Salon').trim() || 'Votre Salon';
-  const objMeta = TPE_QR_OBJECTIVES.find((o) => o.id === objective) || TPE_QR_OBJECTIVES[0];
+  const objMeta = TPE_QR_OBJECTIVES.find((o) => o.id === effectiveObjective) || TPE_QR_OBJECTIVES[0];
 
-  if (objective === 'AUCUN') {
+  if (effectiveObjective === 'AUCUN') {
     return { active: false, payload: '', badge: '', title: '', subtitle: '', showStars: false };
   }
 
   let payload = '';
   let defaultSubtitle = objMeta.sousTitreDefaut;
 
-  if (objective === 'AVIS_GOOGLE') {
-    payload = normalizeUrl(customUrl || googleReviewUrl);
-  } else if (objective === 'RESERVATION') {
+  if (effectiveObjective === 'AVIS_GOOGLE') {
+    payload = normalizeUrl(customUrl || effectiveReviewUrl || bookingUrl);
+  } else if (effectiveObjective === 'RESERVATION') {
     payload = normalizeUrl(customUrl || bookingUrl);
-  } else if (objective === 'CARTE_CADEAU') {
+  } else if (effectiveObjective === 'CARTE_CADEAU') {
     payload = normalizeUrl(customUrl || giftCardUrl || bookingUrl);
     defaultSubtitle = `Offrez un moment chez ${safeSalon}`;
-  } else if (objective === 'WIFI') {
+  } else if (effectiveObjective === 'WIFI') {
     const ssid = String(wifiSsid || '').trim();
     const pass = String(wifiPassword || '');
     if (ssid) {
@@ -176,7 +180,7 @@ export function buildQrPayload({
       payload = `WIFI:T:${authType};S:${escapeWifiField(ssid)};P:${escapeWifiField(pass)};;`;
       defaultSubtitle = `Réseau : ${ssid}`;
     }
-  } else if (objective === 'LIEN_LIBRE') {
+  } else if (effectiveObjective === 'LIEN_LIBRE') {
     payload = normalizeUrl(customUrl);
   }
 
@@ -186,7 +190,7 @@ export function buildQrPayload({
     badge: objMeta.badgeCard,
     title: String(customTitle || '').trim() || objMeta.titreDefaut,
     subtitle: String(customSubtitle || '').trim() || defaultSubtitle,
-    showStars: objective === 'AVIS_GOOGLE'
+    showStars: effectiveObjective === 'AVIS_GOOGLE' && Boolean(effectiveReviewUrl || customUrl)
   };
 }
 
@@ -711,13 +715,13 @@ function renderNoirAtelier(ctx, w, h, opts) {
       ? ctx.createLinearGradient(0, 0, 0, h)
       : ctx.createLinearGradient(0, 0, w, 0);
     if (isPortrait) {
-      veil.addColorStop(0, 'rgba(14, 16, 20, 0.52)');
-      veil.addColorStop(0.42, 'rgba(14, 16, 20, 0.78)');
-      veil.addColorStop(1, 'rgba(14, 16, 20, 0.94)');
+      veil.addColorStop(0, 'rgba(14, 16, 20, 0.36)');
+      veil.addColorStop(0.45, 'rgba(14, 16, 20, 0.58)');
+      veil.addColorStop(1, 'rgba(14, 16, 20, 0.84)');
     } else {
-      veil.addColorStop(0, 'rgba(14, 16, 20, 0.86)');
-      veil.addColorStop(0.58, 'rgba(14, 16, 20, 0.68)');
-      veil.addColorStop(1, 'rgba(14, 16, 20, 0.78)');
+      veil.addColorStop(0, 'rgba(14, 16, 20, 0.72)');
+      veil.addColorStop(0.55, 'rgba(14, 16, 20, 0.44)');
+      veil.addColorStop(1, 'rgba(14, 16, 20, 0.56)');
     }
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, w, h);
@@ -726,9 +730,9 @@ function renderNoirAtelier(ctx, w, h, opts) {
   }
 
   // Vignette périphérique subtile qui fond l'écran dans les bordures noires
-  const vignette = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.2, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+  const vignette = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.24, w * 0.5, h * 0.5, Math.max(w, h) * 0.82);
   vignette.addColorStop(0, 'rgba(14, 16, 20, 0)');
-  vignette.addColorStop(1, 'rgba(8, 9, 12, 0.68)');
+  vignette.addColorStop(1, 'rgba(8, 9, 12, 0.44)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, w, h);
 
@@ -911,8 +915,8 @@ function renderNoirAtelier(ctx, w, h, opts) {
       starColor: '#C9963B'
     });
 
-    // Bas de page : icônes de paiement + mention discrète
-    drawPaymentIconsRow(ctx, { x: padX, y: h - padBottom, align: 'left', isDark: true, scale: 1 });
+    // Bas de page : icônes de paiement lisibles + mention discrète
+    drawPaymentIconsRow(ctx, { x: padX, y: h - padBottom - 6, align: 'left', isDark: true, scale: 1.28 });
     if (showStackBranding) {
       drawStackWatermark(ctx, { x: w - padX, y: h - 28, align: 'right', isDark: true });
     }
@@ -974,7 +978,7 @@ function renderNoirAtelier(ctx, w, h, opts) {
       });
     }
 
-    drawPaymentIconsRow(ctx, { x: cx, y: h - 76, align: 'center', isDark: true, scale: 1 });
+    drawPaymentIconsRow(ctx, { x: cx, y: h - 82, align: 'center', isDark: true, scale: 1.28 });
     if (showStackBranding) {
       drawStackWatermark(ctx, { x: w - 44, y: h - 30, align: 'right', isDark: true });
     }

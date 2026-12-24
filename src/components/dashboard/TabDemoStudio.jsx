@@ -87,11 +87,18 @@ function getTrackingBadges(prospect) {
   return badges;
 }
 
+function extractCityFromAddress(adresse) {
+  const raw = String(adresse || '').trim();
+  if (!raw) return '';
+  const m = raw.match(/\b\d{5}\s+([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’\-\s]{1,50})/);
+  return m && m[1] ? m[1].split(',')[0].trim() : '';
+}
+
 const EMPTY_FORM = {
   nom_salon: '',
   prenom_gerant: '',
   adresse: '',
-  ville: 'Strasbourg',
+  ville: '',
   quartier: '',
   telephone: '',
   email: '',
@@ -134,7 +141,7 @@ export default function TabDemoStudio({
 
   // Google Places autocomplete
   const [gQuery, setGQuery] = useState('');
-  const [gVille, setGVille] = useState('Strasbourg');
+  const [gVille, setGVille] = useState('');
   const [gSearching, setGSearching] = useState(false);
   const [gResults, setGResults] = useState([]);
   const [gPhotos, setGPhotos] = useState([]);
@@ -315,7 +322,7 @@ export default function TabDemoStudio({
       }
       setShowAddForm(false);
       setEditingId(null);
-      setForm({ ...EMPTY_FORM, ville: config?.agent?.ville || 'Strasbourg' });
+      setForm({ ...EMPTY_FORM });
       setGPhotos([]);
     } catch (err) {
       notify(err.message || 'Erreur sauvegarde du prospect.', true);
@@ -330,7 +337,7 @@ export default function TabDemoStudio({
       nom_salon: p.nom_salon || '',
       prenom_gerant: p.prenom_gerant || '',
       adresse: p.adresse || '',
-      ville: p.ville || config?.agent?.ville || 'Strasbourg',
+      ville: p.ville || extractCityFromAddress(p.adresse) || '',
       quartier: p.quartier || '',
       telephone: p.telephone || '',
       email: p.email || '',
@@ -379,14 +386,18 @@ export default function TabDemoStudio({
     try {
       let splashscreenBase64 = null;
       try {
+        const villeReelle = String(p.ville || '').trim() || extractCityFromAddress(p.adresse);
+        const sloganPropre = villeReelle || String(p.quartier || '').trim() || '';
+        const qrObjective = p.google_review_url ? 'AVIS_GOOGLE' : 'RESERVATION';
         const canvasRes = await genererVisuelSplashscreenTPE({
           themeId: p.theme_t600 || 'NOIR_ATELIER',
           isS700: false,
           salonName: p.nom_salon,
-          slogan: p.ville || p.quartier || '',
+          slogan: sloganPropre,
           promoText: '',
           qrConfig: {
-            mode: 'RESERVATION',
+            objective: qrObjective,
+            googleReviewUrl: p.google_review_url || '',
             bookingUrl: config?.sandbox?.public_booking_url || 'https://stack-app.fr'
           },
           photoUrl: p.photo_url || null,
@@ -724,7 +735,7 @@ export default function TabDemoStudio({
               type="button"
               onClick={() => {
                 setEditingId(null);
-                setForm({ ...EMPTY_FORM, ville: config?.agent?.ville || 'Strasbourg' });
+                setForm({ ...EMPTY_FORM });
                 setGPhotos([]);
                 setShowAddForm((v) => !v);
               }}

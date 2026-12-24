@@ -43,9 +43,9 @@ export default function CockpitDemoView({
   const [remainingQuota, setRemainingQuota] = useState(smsQuota?.remaining_today ?? 20);
   const [cooldownLeft, setCooldownLeft] = useState(0);
 
-  // ROI express
-  const [roiCout, setRoiCout] = useState(Number(prospect?.roi_cout_actuel_mensuel ?? 189));
-  const [roiLapins, setRoiLapins] = useState(Number(prospect?.roi_nb_lapins_mois ?? prospect?.roi_lapins_mois ?? 6));
+  // ROI express (defauts prudents 115 EUR / 3 lapins)
+  const [roiCout, setRoiCout] = useState(Number(prospect?.roi_cout_actuel_mensuel ?? 115));
+  const [roiLapins, setRoiLapins] = useState(Number(prospect?.roi_nb_lapins_mois ?? prospect?.roi_lapins_mois ?? 3));
   const [roiPanier, setRoiPanier] = useState(Number(prospect?.roi_panier_moyen ?? 45));
   const [roiPlan, setRoiPlan] = useState(prospect?.roi_plan_stack || 'PRO');
   const [roiSaving, setRoiSaving] = useState(false);
@@ -54,8 +54,8 @@ export default function CockpitDemoView({
 
   useEffect(() => {
     setSmsPhone(prospect?.telephone || '');
-    setRoiCout(Number(prospect?.roi_cout_actuel_mensuel ?? 189));
-    setRoiLapins(Number(prospect?.roi_nb_lapins_mois ?? prospect?.roi_lapins_mois ?? 6));
+    setRoiCout(Number(prospect?.roi_cout_actuel_mensuel ?? 115));
+    setRoiLapins(Number(prospect?.roi_nb_lapins_mois ?? prospect?.roi_lapins_mois ?? 3));
     setRoiPanier(Number(prospect?.roi_panier_moyen ?? 45));
     setRoiPlan(prospect?.roi_plan_stack || 'PRO');
   }, [prospect?.id]);
