@@ -94,6 +94,19 @@ function extractCityFromAddress(adresse) {
   return m && m[1] ? m[1].split(',')[0].trim() : '';
 }
 
+function resolveProspectCity(ville, adresse) {
+  const fromAddr = extractCityFromAddress(adresse);
+  if (fromAddr) return fromAddr;
+  const v = String(ville || '').trim();
+  if (!v) return '';
+  const addrLower = String(adresse || '').trim().toLowerCase();
+  // Protege contre l'ancienne valeur par defaut 'Strasbourg' enregistree sur un salon hors Strasbourg
+  if (v.toLowerCase() === 'strasbourg' && addrLower && !addrLower.includes('strasbourg') && !/\b67\d{3}\b/.test(addrLower)) {
+    return '';
+  }
+  return v;
+}
+
 const EMPTY_FORM = {
   nom_salon: '',
   prenom_gerant: '',
@@ -237,7 +250,7 @@ export default function TabDemoStudio({
       ...prev,
       nom_salon: place.nom_salon || prev.nom_salon,
       adresse: place.adresse || prev.adresse,
-      ville: gVille || prev.ville,
+      ville: extractCityFromAddress(place.adresse) || '',
       telephone: place.telephone || prev.telephone,
       google_place_id: place.google_place_id || '',
       google_review_url: place.google_review_url || '',
@@ -337,7 +350,7 @@ export default function TabDemoStudio({
       nom_salon: p.nom_salon || '',
       prenom_gerant: p.prenom_gerant || '',
       adresse: p.adresse || '',
-      ville: p.ville || extractCityFromAddress(p.adresse) || '',
+      ville: resolveProspectCity(p.ville, p.adresse),
       quartier: p.quartier || '',
       telephone: p.telephone || '',
       email: p.email || '',
@@ -386,7 +399,7 @@ export default function TabDemoStudio({
     try {
       let splashscreenBase64 = null;
       try {
-        const villeReelle = String(p.ville || '').trim() || extractCityFromAddress(p.adresse);
+        const villeReelle = resolveProspectCity(p.ville, p.adresse);
         const sloganPropre = villeReelle || String(p.quartier || '').trim() || '';
         const qrObjective = p.google_review_url ? 'AVIS_GOOGLE' : 'RESERVATION';
         const canvasRes = await genererVisuelSplashscreenTPE({

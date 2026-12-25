@@ -90,11 +90,14 @@ test('3. Redirection propre /apercu/:token vers stack-app.fr (source unique de v
   assert.match(studioSrc, /Partagé \(associé \/ comptable\)/);
   assert.match(studioSrc, /Lien expiré rouvert/);
   assert.doesNotMatch(studioSrc, /ville:\s*'Strasbourg'/);
+  assert.match(studioSrc, /resolveProspectCity/);
+  assert.doesNotMatch(studioSrc, /ville:\s*gVille\s*\|\|\s*prev\.ville/);
   assert.match(studioSrc, /objective:\s*qrObjective/);
   assert.match(studioSrc, /googleReviewUrl:/);
 
   const modalSnapSrc = fs.readFileSync(path.join(srcDir, 'components/dashboard/ModalPropositionSnapshot.jsx'), 'utf8');
   assert.doesNotMatch(modalSnapSrc, /\|\|\s*'Strasbourg'/);
+  assert.match(modalSnapSrc, /isStaleStrasbourg/);
   assert.match(modalSnapSrc, /objective:\s*qrObjective/);
   assert.match(modalSnapSrc, /googleReviewUrl:/);
 
@@ -104,6 +107,7 @@ test('3. Redirection propre /apercu/:token vers stack-app.fr (source unique de v
 
   const tpeStudioSrc = fs.readFileSync(path.join(srcDir, 'utils/tpeSplashscreenStudio.js'), 'utf8');
   assert.match(tpeStudioSrc, /effectiveObjective/);
+  assert.match(tpeStudioSrc, /formatDisplaySalonName/);
   assert.match(tpeStudioSrc, /scale:\s*1\.28/);
   assert.match(CONDITIONS_STACK.resume, /propriété de STACK la 1re année/);
 });

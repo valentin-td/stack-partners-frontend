@@ -1958,6 +1958,15 @@ export function loadImageCorsSafe(src, timeoutMs = 4500) {
 /**
  * Rend le visuel complet sur le Canvas fourni (synchrone une fois les images chargées)
  */
+function formatDisplaySalonName(raw) {
+  const str = String(raw || '').trim();
+  if (!str) return 'Votre Salon';
+  if (str === str.toLowerCase()) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+  return str;
+}
+
 export function renderTpeSplashscreenToCanvas(canvas, {
   themeId = 'NOIR_ATELIER',
   salonName = 'Votre Salon',
@@ -1972,7 +1981,7 @@ export function renderTpeSplashscreenToCanvas(canvas, {
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
-  const cleanName = String(salonName || 'Votre Salon').trim() || 'Votre Salon';
+  const cleanName = formatDisplaySalonName(salonName);
   const cleanSlogan = String(slogan || '').trim();
   const cleanPromo = String(promoText || '').trim();
   const brandPalette = TPE_BRAND_PALETTES[String(brandKey || 'SAUGE').toUpperCase()] || TPE_BRAND_PALETTES.SAUGE;
@@ -2034,7 +2043,8 @@ export async function genererVisuelSplashscreenTPE({
     logoUrl ? loadImageCorsSafe(logoUrl) : Promise.resolve(null)
   ]);
 
-  const qrInfo = buildQrPayload({ ...qrConfig, salonName });
+  const displaySalonName = formatDisplaySalonName(salonName);
+  const qrInfo = buildQrPayload({ ...qrConfig, salonName: displaySalonName });
 
   const canvas = document.createElement('canvas');
   canvas.width = targetWidth;

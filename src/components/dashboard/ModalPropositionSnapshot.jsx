@@ -48,7 +48,15 @@ export default function ModalPropositionSnapshot({
       try {
         const addrRaw = String(prospect.adresse || '').trim();
         const cpMatch = addrRaw.match(/\b\d{5}\s+([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’\-\s]{1,50})/);
-        const villeExtraite = String(prospect.ville || '').trim() || (cpMatch && cpMatch[1] ? cpMatch[1].split(',')[0].trim() : '');
+        const fromAddr = cpMatch && cpMatch[1] ? cpMatch[1].split(',')[0].trim() : '';
+        const rawVille = String(prospect.ville || '').trim();
+        const addrLower = addrRaw.toLowerCase();
+        const isStaleStrasbourg =
+          rawVille.toLowerCase() === 'strasbourg' &&
+          addrLower &&
+          !addrLower.includes('strasbourg') &&
+          !/\b67\d{3}\b/.test(addrLower);
+        const villeExtraite = fromAddr || (isStaleStrasbourg ? '' : rawVille);
         const qrObjective = prospect.google_review_url ? 'AVIS_GOOGLE' : 'RESERVATION';
         const resCanvas = await genererVisuelSplashscreenTPE({
           themeId: prospect.theme_t600 || 'NOIR_ATELIER',
