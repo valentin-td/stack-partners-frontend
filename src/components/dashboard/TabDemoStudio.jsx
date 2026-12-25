@@ -38,17 +38,43 @@ function formatRelativeTime(iso) {
   return `il y a ${diffD} j`;
 }
 
+function formatPhoneFr(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 10 && digits.startsWith('0')) {
+    return digits.replace(/(\d{2})(?=\d)/g, '$1 ').trim();
+  }
+  if (digits.length === 11 && digits.startsWith('33')) {
+    const local = `0${digits.slice(2)}`;
+    return local.replace(/(\d{2})(?=\d)/g, '$1 ').trim();
+  }
+  return String(raw || '').trim();
+}
+
+function getInstallRequestInfo(prospect) {
+  const reqObj = prospect?.last_install_request && typeof prospect.last_install_request === 'object'
+    ? prospect.last_install_request
+    : (prospect?.latest_install_request_data && typeof prospect.latest_install_request_data === 'object'
+        ? prospect.latest_install_request_data
+        : null);
+  const requestedAt = reqObj?.requested_at || prospect?.latest_install_requested_at || prospect?.install_requested_at || null;
+  if (!requestedAt) return null;
+  return {
+    creneau: String(reqObj?.creneau || '').trim(),
+    telephone: formatPhoneFr(reqObj?.telephone || prospect?.telephone || ''),
+    requested_at: requestedAt,
+    is_preview_test: Boolean(reqObj?.is_preview_test)
+  };
+}
+
 function getTrackingBadges(prospect) {
   const badges = [];
-  const installReq = prospect.latest_install_requested_at || prospect.install_requested_at;
+  const installInfo = getInstallRequestInfo(prospect);
   const snapToken = prospect.latest_snapshot_token || prospect.last_snapshot_token;
   const views = Number(prospect.latest_view_count ?? prospect.view_count ?? 0);
   const lastViewedAt = prospect.latest_last_viewed_at || prospect.last_viewed_at;
   const ev = prospect.latest_events_counts || prospect.events_counts || {};
 
-  if (installReq) {
-    badges.push({ text: 'Installation demandée', bg: 'rgba(16,185,129,0.18)', color: '#047857' });
-  } else if (snapToken) {
+  if (!installInfo && snapToken) {
     if (views <= 0) {
       badges.push({ text: 'Non ouvert', bg: 'rgba(148,163,184,0.16)', color: '#475569' });
     } else if (views >= 3) {
@@ -213,11 +239,22 @@ export default function TabDemoStudio({
   }, [prospects]);
 
   const filteredProspects = useMemo(() => {
-    return prospects.filter((p) => {
-      if (filterQuartier !== 'TOUS' && String(p.quartier || '').trim() !== filterQuartier) return false;
-      if (filterStatut !== 'TOUS' && p.statut !== filterStatut) return false;
-      return true;
-    });
+    return prospects
+      .filter((p) => {
+        if (filterQuartier !== 'TOUS' && String(p.quartier || '').trim() !== filterQuartier) return false;
+        if (filterStatut !== 'TOUS' && p.statut !== filterStatut) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        const ia = getInstallRequestInfo(a);
+        const ib = getInstallRequestInfo(b);
+        if (ia && !ib) return -1;
+        if (!ia && ib) return 1;
+        if (ia && ib) {
+          return new Date(ib.requested_at).getTime() - new Date(ia.requested_at).getTime();
+        }
+        return 0;
+      });
   }, [prospects, filterQuartier, filterStatut]);
 
   const activeProspect = useMemo(
@@ -1116,6 +1153,7 @@ export default function TabDemoStudio({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {filteredProspects.map((p) => {
                 const isActive = config?.sandbox?.demo_active_prospect_id === p.id;
+                const installInfo = getInstallRequestInfo(p);
                 const trackingBadges = getTrackingBadges(p);
                 const st = STATUT_LABELS[p.statut] || STATUT_LABELS.A_VISITER;
                 const isActivating = activatingId === p.id;
@@ -1127,9 +1165,11 @@ export default function TabDemoStudio({
                     style={{
                       ...cardStyle,
                       marginBottom: 0,
-                      border: isActive
-                        ? '1.5px solid rgba(16, 185, 129, 0.55)'
-                        : undefined
+                      border: installInfo
+                        ? '1.5px solid #059669'
+                        : isActive
+                          ? '1.5px solid rgba(16, 185, 129, 0.55)'
+                          : undefined
                     }}
                   >
                     <div
@@ -1139,6 +1179,55 @@ export default function TabDemoStudio({
                         gap: '14px'
                       }}
                     >
+                      {/* Mise en evidence prioritaire si une demande d'installation a ete soumise */}
+                      {installInfo && (
+                        <div
+                          data-prospect-install-badge="true"
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            padding: '10px 12px',
+                            borderRadius: '12px',
+                            background: 'rgba(16, 185, 129, 0.14)',
+                            border: '1px solid rgba(5, 150, 105, 0.35)',
+                            color: '#065f46'
+                          }}
+                        >
+                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: '800' }}>
+                            <span>
+                              {[
+                                'Installation demandée',
+                                installInfo.creneau || null,
+                                installInfo.telephone || null
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                            {installInfo.is_preview_test && (
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: '800',
+                                  padding: '2px 7px',
+                                  borderRadius: '999px',
+                                  background: 'rgba(180, 83, 9, 0.14)',
+                                  color: '#b45309',
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.04em'
+                                }}
+                              >
+                                Test
+                              </span>
+                            )}
+                          </div>
+                          <span style={{ fontSize: '11px', fontWeight: '700', color: '#047857' }}>
+                            {formatRelativeTime(installInfo.requested_at)}
+                          </span>
+                        </div>
+                      )}
                       {/* Ligne 1 : Identite prospect, adresse, statut & badges de suivi */}
                       <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', minWidth: 0 }}>
                         {p.photo_url ? (

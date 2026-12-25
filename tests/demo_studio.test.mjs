@@ -98,6 +98,11 @@ test('3. Redirection propre /apercu/:token vers stack-app.fr (source unique de v
   assert.match(studioSrc, /Essentiel \(590 €\/an\)/);
   assert.match(studioSrc, /Pro \(690 €\/an\)/);
   assert.match(studioSrc, /Premium \(990 €\/an\)/);
+  assert.match(studioSrc, /last_install_request/);
+  assert.match(studioSrc, /data-prospect-install-badge/);
+  assert.match(studioSrc, /Installation demandée/);
+  assert.match(studioSrc, /is_preview_test/);
+  assert.match(studioSrc, /formatPhoneFr/);
 
   const modalSnapSrc = fs.readFileSync(path.join(srcDir, 'components/dashboard/ModalPropositionSnapshot.jsx'), 'utf8');
   assert.doesNotMatch(modalSnapSrc, /\|\|\s*'Strasbourg'/);
