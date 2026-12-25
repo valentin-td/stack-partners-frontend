@@ -122,6 +122,7 @@ const EMPTY_FORM = {
   google_reviews_count: '',
   profil_metier: 'SALON_MIXTE',
   theme_t600: 'NOIR_ATELIER',
+  forfait_recommande: 'pro',
   ordre_passage: 0,
   note_post_visite: ''
 };
@@ -361,6 +362,7 @@ export default function TabDemoStudio({
       google_reviews_count: p.google_reviews_count ?? p.google_review_count ?? '',
       profil_metier: p.profil_metier || 'SALON_MIXTE',
       theme_t600: p.theme_t600 || 'NOIR_ATELIER',
+      forfait_recommande: String(p.forfait_recommande || p.roi_plan_stack || 'pro').toLowerCase(),
       ordre_passage: p.ordre_passage || 0,
       note_post_visite: p.note_post_visite || ''
     });
@@ -979,6 +981,39 @@ export default function TabDemoStudio({
                       placeholder="https://search.google.com/local/writereview?..."
                       style={inputStyle}
                     />
+                  </div>
+                </div>
+
+                {/* Forfait recommande (selecteur segmente 3 choix) */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', marginBottom: '6px' }}>
+                    Forfait recommandé sur la proposition
+                  </label>
+                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
+                    {[
+                      { id: 'essentiel', label: 'Essentiel (590 €/an)' },
+                      { id: 'pro', label: 'Pro (690 €/an)' },
+                      { id: 'premium', label: 'Premium (990 €/an)' }
+                    ].map((opt) => {
+                      const active = (form.forfait_recommande || 'pro') === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setForm({ ...form, forfait_recommande: opt.id })}
+                          style={{
+                            ...secondaryBtn,
+                            padding: '9px 10px',
+                            fontSize: '12px',
+                            borderColor: active ? '#059669' : undefined,
+                            background: active ? 'rgba(16,185,129,0.12)' : undefined,
+                            color: active ? '#047857' : undefined
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

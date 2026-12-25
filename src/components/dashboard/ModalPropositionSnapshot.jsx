@@ -7,6 +7,12 @@ import { Icon } from '../common/Icons';
 import { partnersApi } from '../../api/partnersApi';
 import { genererVisuelSplashscreenTPE } from '../../utils/tpeSplashscreenStudio';
 
+const FORFAIT_OPTIONS = [
+  { id: 'essentiel', label: 'Essentiel (590 €/an)' },
+  { id: 'pro', label: 'Pro (690 €/an)' },
+  { id: 'premium', label: 'Premium (990 €/an)' }
+];
+
 export default function ModalPropositionSnapshot({
   isOpen,
   onClose,
@@ -20,6 +26,7 @@ export default function ModalPropositionSnapshot({
   onSnapshotCreated
 }) {
   const [notePostVisite, setNotePostVisite] = useState('');
+  const [forfaitRecommande, setForfaitRecommande] = useState('pro');
   const [ttlDays, setTtlDays] = useState(14);
   const [loading, setLoading] = useState(false);
   const [snapshotResult, setSnapshotResult] = useState(null);
@@ -30,6 +37,14 @@ export default function ModalPropositionSnapshot({
       setNotePostVisite(
         prospect.note_post_visite ||
           `Suite à notre échange au salon ${prospect.nom_salon}, voici votre aperçu personnalisé STACK.`
+      );
+      const initialForfait = String(prospect.forfait_recommande || prospect.roi_plan_stack || 'pro').toLowerCase();
+      setForfaitRecommande(
+        initialForfait === 'essentiel' || initialForfait === 'essential'
+          ? 'essentiel'
+          : initialForfait === 'premium'
+            ? 'premium'
+            : 'pro'
       );
       setTtlDays(14);
       setSnapshotResult(null);
@@ -80,6 +95,7 @@ export default function ModalPropositionSnapshot({
 
       const created = await partnersApi.generateDemoSnapshot(token, prospect.id, {
         note_post_visite: notePostVisite,
+        forfait_recommande: forfaitRecommande,
         ttl_days: ttlDays,
         t600_image_base64: t600ImageBase64
       });
@@ -179,6 +195,34 @@ export default function ModalPropositionSnapshot({
                 placeholder="Ex. Suite à notre échange de ce matin sur les rendez-vous non honorés du samedi et votre location de TPE actuelle."
                 style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.5 }}
               />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px' }}>
+                Forfait recommandé pour ce salon
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
+                {FORFAIT_OPTIONS.map((opt) => {
+                  const active = forfaitRecommande === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setForfaitRecommande(opt.id)}
+                      style={{
+                        ...secondaryBtn,
+                        padding: '9px 8px',
+                        fontSize: '11.5px',
+                        borderColor: active ? '#059669' : undefined,
+                        background: active ? 'rgba(16,185,129,0.12)' : undefined,
+                        color: active ? '#047857' : undefined
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div>
