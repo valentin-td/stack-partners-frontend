@@ -95,6 +95,13 @@ function getTrackingBadges(prospect) {
       color: '#047857'
     });
   }
+  if (Number(ev.opened_deep_dive || 0) > 0) {
+    badges.push({
+      text: "A exploré l'interface",
+      bg: 'rgba(99,102,241,0.14)',
+      color: '#4338ca'
+    });
+  }
   if (Number(ev.shared_to_partner || 0) > 0) {
     badges.push({
       text: 'Partagé (associé / comptable)',

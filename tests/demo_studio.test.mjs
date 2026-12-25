@@ -87,6 +87,8 @@ test('3. Redirection propre /apercu/:token vers stack-app.fr (source unique de v
   assert.match(studioSrc, /Convertir en dossier d'installation/);
   assert.match(studioSrc, /Lecteur Stripe Reader T600 de démonstration/);
   assert.match(studioSrc, /A testé son salon/);
+  assert.match(studioSrc, /opened_deep_dive/);
+  assert.match(studioSrc, /A exploré l'interface/);
   assert.match(studioSrc, /Partagé \(associé \/ comptable\)/);
   assert.match(studioSrc, /Lien expiré rouvert/);
   assert.doesNotMatch(studioSrc, /ville:\s*'Strasbourg'/);
